@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "name": "Labyrinth",
+  "name": "PeakHacks",
   "url": "",
   "logo": "assets/favicon.png",
-  "intro": "Labyrinth hackathon Organised by GDG NIT Hamirpur.",
+  "intro": "PeakHacks hackathon Organised by GDG NIT Hamirpur.",
   "author": "Prashant",
   "lang": ["en"],
   "homecraft": true

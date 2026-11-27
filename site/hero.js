@@ -31,7 +31,7 @@ export function hideHero(onDismiss) {
 
 export function drawLogo(plain) {
   if (!logo) return;
-  const text = logo.dataset.text || 'LABYRINTH';
+  const text = logo.dataset.text || 'PEAKHACKS';
   const scale = 8;
   const w = textWidth(text, scale) + scale;
   const h = 7 * scale + scale;

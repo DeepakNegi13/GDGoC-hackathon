@@ -7,17 +7,17 @@ import { config } from '@engine/config.js';
 const ENDPOINT = (config.agent?.endpoint || '').trim();
 const ICON = config.agent?.icon || 'assets/labyrinth-icon.svg';
 const ICEBREAKERS = [
-  "Woof! I'm Labyrinth — yes, named after the maze, no, I didn't design it, I just patrol it now. Ask me "
+  "Woof! I'm PeakHacks — yes, named after the hackathon! Ask me "
     + "about tracks, schedule, prizes, venue, whatever — I've sniffed out the whole syllabus. 🐾",
-  "Hey, I'm Labyrinth. Good boy, better mascot, mediocre maze architect. Got questions about the hackathon? "
+  "Hey, I'm PeakHacks. Good boy, better mascot. Got questions about the hackathon? "
     + "I'm basically a search engine that also wants belly rubs.",
-  "*tail wag* Labyrinth here — I live on this island and I know every station. I'll even tell you when "
+  "*tail wag* PeakHacks mascot here — I live on this island and I know every station. I'll even tell you when "
     + "hacking starts, if you ask nicely. Go on, ask.",
-  "Woof woof — that's dog for \"hello, I'm Labyrinth.\" I've read the whole hackathon syllabus so you don't "
+  "Woof woof — that's dog for \"hello, welcome to PeakHacks.\" I've read the whole hackathon syllabus so you don't "
     + "have to. Ask away.",
-  "I'm Labyrinth, resident Doberman and self-appointed hackathon concierge. I know the schedule, the prizes, "
+  "I'm the PeakHacks mascot, resident Doberman and self-appointed hackathon concierge. I know the schedule, the prizes, "
     + "the tracks — basically everything except how to stop chasing my tail.",
-  "Sniff sniff... you smell like someone with hackathon questions. I'm Labyrinth — ask me about tracks, "
+  "Sniff sniff... you smell like someone with hackathon questions. Ask me about tracks, "
     + "prizes, schedule, whatever's on your mind.",
 ];
 const MAX_LEN = 500;

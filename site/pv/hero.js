@@ -41,7 +41,7 @@ function startVideo(hero) {
 // Pixel letters with a pale stone face and a dark extrusion. On load the
 // pixels drop into place column by column; afterwards a heat shimmer passes
 // across every few seconds.
-function wordmark(canvas, text = 'LABYRINTH') {
+function wordmark(canvas, text = 'PEAKHACKS') {
   const S = 10, DEPTH = 3;
   const w = textWidth(text, 1) + 1, h = 8;
   const off = new OffscreenCanvasOr(w, h);

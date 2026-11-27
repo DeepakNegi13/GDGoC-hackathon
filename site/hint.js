@@ -9,7 +9,7 @@ const store = {
 };
 
 export function showHint() {
-  if (!hint || store.get('labyrinth-hint') || document.body.classList.contains('plain')) return;
+  if (!hint || store.get('peakhacks-hint') || document.body.classList.contains('plain')) return;
   hint.querySelector('span').innerHTML = touch
     ? 'Walk with the stick, drag to look around. Tap a building or its name to open it.'
     : 'Click a building or its name to open it. Drag to look around, <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> to walk.';
@@ -19,7 +19,7 @@ export function showHint() {
 export function doneHint() {
   if (hint && !hint.hidden) {
     hint.hidden = true;
-    store.set('labyrinth-hint', '1');
+    store.set('peakhacks-hint', '1');
   }
 }
 

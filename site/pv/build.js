@@ -88,7 +88,7 @@ function heroHTML(c) {
     </div>
     <div class="pv-hero-inner">
       <p class="pv-eyebrow pv-intro"><i class="pv-dot"></i><span data-scramble>${esc(c.eyebrow || 'GDG on Campus · NIT Hamirpur presents')}</span></p>
-      <h1 class="pv-wordmark" id="pvTitle"><span class="sr">Labyrinth</span><canvas aria-hidden="true"></canvas></h1>
+      <h1 class="pv-wordmark" id="pvTitle"><span class="sr">PeakHacks</span><canvas aria-hidden="true"></canvas></h1>
       <div class="pv-count pv-intro" role="timer" aria-label="Time until hacking starts" data-starts="${esc(c.starts)}" data-ends="${esc(c.ends)}"></div>
       <div class="pv-hero-cta pv-intro">
         <a class="pv-btn pv-btn-fire" href="#contact" data-to="contact"><span>Register now</span><b aria-hidden="true">→</b></a>
@@ -112,7 +112,7 @@ function aboutHTML(c) {
     <div class="pv-wrap pv-about-grid">
       ${slot('about', 'wave', 'front', 'data-travel="run"')}
       <div class="pv-about-copy">
-        ${head(1, 'About', 'Enter the Labyrinth')}
+        ${head(1, 'About', 'Enter PeakHacks')}
         <p class="pv-lead" data-r="up">${esc(lead)}</p>
         <p class="pv-body" data-r="up">${esc(body)}</p>
         <dl class="pv-facts" data-stagger>${bits.map(([k, v]) => `<div data-r="up"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
@@ -196,38 +196,48 @@ const mono = name => (name.match(/\b\p{L}/gu) || ['?']).slice(0, 2).join('').toU
 const GEM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10l4 5-9 11L3 9z"/><path d="M3 9h18M9.5 4 8 9l4 11 4-11-1.5-5" opacity=".6"/></svg>';
 
 function partnersHTML(c) {
-  const [title, ...rest] = c.sponsors;
-  const tierKey = s => (s.tier.match(/^(\w+)/) || ['', 'partner'])[1].toLowerCase();
-  const visit = `<span class="pv-logo-cta">Visit <b aria-hidden="true">↗</b></span>`;
-  const big = s => `
-    <a class="pv-card pv-logo is-title" data-tier="title" href="${esc(s.href)}" target="_blank" rel="noopener" style="--i:0" data-tilt>
-      <i class="pv-logo-ring" aria-hidden="true"></i><i class="pv-streak" aria-hidden="true"></i><i class="pv-logo-rays" aria-hidden="true"></i>
-      <span class="pv-logo-emblem" aria-hidden="true"><i></i><i></i><span class="pv-logo-mark">${esc(mono(s.name))}</span></span>
-      <span class="pv-logo-txt">
-        <span class="pv-tier"><span class="pv-medal">${GEM}</span>${esc(s.tier)}</span>
-        <b>${esc(s.name)}</b><small>${esc(s.text)}</small>
-        <span class="pv-logo-cta is-big">Visit site <b aria-hidden="true">↗</b></span>
-      </span>
-    </a>`;
-  const tile = (s, i) => `
-    <a class="pv-card pv-logo" data-tier="${esc(tierKey(s))}" href="${esc(s.href)}" target="_blank" rel="noopener" style="--i:${i}" data-tilt>
-      <i class="pv-streak" aria-hidden="true"></i>
-      <span class="pv-logo-head"><span class="pv-logo-mark" aria-hidden="true">${esc(mono(s.name))}</span><span class="pv-medal" title="${esc(s.tier)}">${GEM}</span></span>
-      <span class="pv-logo-txt"><b>${esc(s.name)}</b><small>${esc(s.text)}</small></span>
-      <span class="pv-logo-foot"><span class="pv-tier">${esc(s.tier.replace(/\s*partner$/i, ''))}</span>${visit}</span>
-    </a>`;
-  const names = c.sponsors.map(s => `<span>${esc(s.name)}</span><i aria-hidden="true">✦</i>`).join('');
+  const names = ['Sponsors Announcing Soon', 'Partner With PeakHacks', '300+ Builders', 'NIT Hamirpur']
+    .map(name => `<span>${esc(name)}</span><i aria-hidden="true">✦</i>`).join('');
   return `
   <section class="pv-sec pv-partners" id="partners" data-sect="partners" data-in>
     <div class="pv-wrap pv-partners-grid">
       <div class="pv-partners-main">
         ${head(3, 'Sponsors', 'Powered by', 'The partners who keep the torches lit.')}
-        <div class="pv-logos">
-          ${title ? big(title) : ''}${rest.map((s, i) => tile(s, i + 1)).join('')}
-          <a class="pv-logo-join" href="#contact" data-to="contact" data-msg style="--i:${rest.length + 1}">
-            <span class="pv-logo-plus" aria-hidden="true">+</span>
-            <span><b>Become a partner</b><small>Put your name on the night. Write to the organisers.</small></span>
-          </a>
+        <div class="pv-card pv-partners-hall" data-r="up" data-tilt>
+          <div class="pv-hall-badge"><i class="pv-dot"></i><span>REVEALING SOON</span></div>
+          <h3>Sponsor Lineup Revealing Soon</h3>
+          <p class="pv-hall-desc">
+            We are teaming up with premier developer tooling, cloud platforms, and tech organizations to power PeakHacks 2027. Full partner announcements will be unveiled before hacking begins.
+          </p>
+
+          <div class="pv-hall-tiers">
+            <div class="pv-tier-pill" data-tier="title">
+              <span class="pv-tier-icon">⚔️</span>
+              <div><b>Title Partner</b><small>Main Stage &amp; Keynote</small></div>
+            </div>
+            <div class="pv-tier-pill" data-tier="diamond">
+              <span class="pv-tier-icon">💎</span>
+              <div><b>Diamond Partner</b><small>Track Bounties &amp; APIs</small></div>
+            </div>
+            <div class="pv-tier-pill" data-tier="gold">
+              <span class="pv-tier-icon">🪙</span>
+              <div><b>Gold Partner</b><small>Workshops &amp; Mentorship</small></div>
+            </div>
+            <div class="pv-tier-pill" data-tier="silver">
+              <span class="pv-tier-icon">🛡️</span>
+              <div><b>Silver Partner</b><small>Developer Tooling &amp; Swag</small></div>
+            </div>
+          </div>
+
+          <div class="pv-hall-cta">
+            <div class="pv-hall-cta-text">
+              <b>Want to partner with PeakHacks?</b>
+              <p>Put your platform and tools in front of 300+ handpicked student builders.</p>
+            </div>
+            <a class="pv-btn pv-btn-fire" href="#contact" data-to="contact" data-msg>
+              <span>Become a partner</span><b aria-hidden="true">→</b>
+            </a>
+          </div>
         </div>
       </div>
       ${slot('partners', 'point', 'left', 'data-travel="run"')}
@@ -248,7 +258,7 @@ function awardsHTML(c) {
   return `
   <section class="pv-sec pv-awards" id="awards" data-sect="awards">
     <div class="pv-pin pv-awards-pin"><div class="pv-stage">
-      ${head(4, 'Prizes', 'The hoard', pool ? `${pool} prize pool, plus sponsor perks and swag.` : '', 'center')}
+      ${head(4, 'Prizes', 'The hoard', '₹85,000 and more coming !! Plus sponsor perks and swag.', 'center')}
       <div class="pv-podium">
         <div class="pv-orbit" aria-hidden="true"><i></i><i></i><i></i></div>
         <div class="pv-floaters" aria-hidden="true">${Array.from({ length: 9 }, (_, i) => `<i class="pv-cube c${i % 4}" style="--i:${i}"></i>`).join('')}</div>
@@ -302,7 +312,7 @@ function pastHTML() {
   return `
   <section class="pv-sec pv-past pv-pin" id="past" data-sect="past">
     <div class="pv-stage pv-past-stage">
-      <div class="pv-wrap">${head(6, 'Past events', 'Echoes in the maze', 'Events the chapter has run before Labyrinth.')}</div>
+      <div class="pv-wrap">${head(6, 'Past events', 'Echoes in the maze', 'Events the chapter has run before PeakHacks.')}</div>
       <div class="pv-past-rail">
         <ol class="pv-past-track">
           ${PAST.map((e, i) => `
@@ -396,7 +406,7 @@ function questsHTML(c) {
 
 function numbersHTML(c) {
   return `
-  <section class="pv-sec pv-numbers" id="numbers" data-sect="numbers" aria-label="Labyrinth in numbers">
+  <section class="pv-sec pv-numbers" id="numbers" data-sect="numbers" aria-label="PeakHacks in numbers">
     <div class="pv-wrap">
       ${slot('numbers', 'run', 'right', 'data-travel="fly" data-move="hurdle"')}
       <ul class="pv-stats" data-stagger>${c.stats.map((s, i) => `
@@ -449,7 +459,7 @@ function voidHTML() {
     <div class="pv-void-over"><div class="pv-void-over-in">
       <div class="pv-void-copy">
         <p class="pv-kicker"><span>∞</span><i></i>The way in</p>
-        <h2 class="pv-h">See you inside the Labyrinth</h2>
+        <h2 class="pv-h">See you inside PeakHacks</h2>
         <div class="pv-hero-cta">
           <a class="pv-btn pv-btn-fire" href="#contact" data-to="contact"><span>Register now</span><b aria-hidden="true">→</b></a>
           <a class="pv-btn pv-btn-ghost" href="${esc(threeDHref())}" data-3d><span>Explore our world</span><b aria-hidden="true">◈</b></a>
@@ -459,7 +469,7 @@ function voidHTML() {
     </div>
     <div class="pv-foot">
       <div class="pv-wrap pv-foot-grid">
-        <p class="pv-foot-brand"><img src="assets/favicon.png" alt="" width="28" height="28"><b>Labyrinth</b><span>Organised by Google Developer Groups on Campus, NIT Hamirpur.</span></p>
+        <p class="pv-foot-brand"><img src="assets/favicon.png" alt="" width="28" height="28"><b>PeakHacks</b><span>Organised by Google Developer Groups on Campus, NIT Hamirpur.</span></p>
         <nav class="pv-foot-links" aria-label="Footer">${SECTIONS.map(s => `<a href="#${s.id}" data-to="${s.id}">${esc(s.label)}</a>`).join('')}<a href="${esc(threeDHref())}" data-3d>3D world</a></nav>
         <button class="pv-top" type="button" data-to="top"><span>Back to top</span><b aria-hidden="true">↑</b></button>
       </div>
@@ -471,7 +481,7 @@ function barHTML() {
   const links = SECTIONS.map(s => `<a href="#${s.id}" data-to="${s.id}">${esc(s.label)}</a>`).join('');
   return `
   <header class="pv-bar is-top" id="pvBar">
-    <a class="pv-brand" href="#top" data-to="top"><img src="assets/favicon.png" alt="" width="26" height="26"><span>Labyrinth</span></a>
+    <a class="pv-brand" href="#top" data-to="top"><img src="assets/favicon.png" alt="" width="26" height="26"><span>PeakHacks</span></a>
     <nav class="pv-nav" aria-label="Sections">${links}<i class="pv-nav-ink" aria-hidden="true"></i></nav>
     <div class="pv-bar-end">
       <a class="pv-btn pv-btn-ghost pv-btn-sm pv-hide-sm" href="${esc(threeDHref())}" data-3d><span>Explore 3D</span></a>
@@ -520,7 +530,7 @@ function messageForm(panel, email) {
   panel.querySelector('form').addEventListener('submit', e => {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
-    const subject = `Labyrinth: message from ${f.get('name')}`;
+    const subject = `PeakHacks: message from ${f.get('name')}`;
     const body = `${f.get('message')}\n\n${f.get('name')} <${f.get('email')}>`;
     location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   });

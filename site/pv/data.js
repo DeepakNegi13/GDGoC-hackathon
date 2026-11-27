@@ -5,9 +5,7 @@
 // Organising team. `photo` is optional (a 400×500 WebP in assets/team/);
 // without one the card draws a pixel portrait from the name.
 export const TEAM = [
-  { name: 'Harsh Bhushan Pathak', role: 'Lead Organiser' },
-  { name: 'Daksh', role: 'Lead Organiser' },
-  { name: 'Divyansh', role: 'Lead Organiser' },
+  { name: 'will be announcing soon', role: 'Lead Organiser', tba: true },
 ];
 
 // Events the chapter has run. `boss` marks the featured card; `icon` picks its

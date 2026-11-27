@@ -41,7 +41,7 @@ html.pv-page {
   scroll-padding-top: 80px;
 }
 
-/* Loading screen (?plain): the hero poster, dimmed, with "Entering the Labyrinth", a progress bar and
+/* Loading screen (?plain): the hero poster, dimmed, with "Entering PeakHacks", a progress bar and
    a percentage (--pct on <html>, set by site/page.js). It stays until body.pv-ready, then fades out and is
    removed (body.pv-done), so the page appears fully rendered. */
 html.pv-boot,
@@ -86,7 +86,7 @@ html.pv-boot body:not(.pv-done)::after {
 }
 
 html.pv-boot body:not(.pv-done) #appShift::before {
-  content: "Entering the Labyrinth";
+  content: "Entering PeakHacks";
   position: fixed;
   left: 0;
   right: 0;
@@ -1501,6 +1501,121 @@ body.pv-on [data-split].in .pv-ch {
 
 .pv-slot-partners {
   height: min(54vh, 480px);
+}
+
+/* ---------- Themed Sponsors Coming Soon Board ---------- */
+.pv-partners-hall {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: clamp(24px, 3.5vw, 36px);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: inset 0 1px 0 rgba(255, 220, 190, .05), 0 20px 40px -20px rgba(0, 0, 0, .8);
+}
+
+.pv-hall-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(214, 189, 134, .35);
+  background: rgba(214, 189, 134, .08);
+  font: 600 11px/1 var(--f-label);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.pv-hall-badge .pv-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 6px var(--gold);
+}
+
+.pv-partners-hall h3 {
+  margin: 0;
+  font: 700 clamp(20px, 2vw, 26px)/1.2 var(--f-pixel);
+  letter-spacing: -.01em;
+  color: var(--text);
+}
+
+.pv-hall-desc {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--muted);
+  max-width: 600px;
+}
+
+.pv-hall-tiers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 4px 0;
+}
+
+.pv-tier-pill {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgba(18, 12, 10, .55);
+  border: 1px solid rgba(178, 184, 156, .16);
+  transition: border-color .25s, transform .25s;
+}
+
+.pv-tier-pill:hover {
+  border-color: var(--line2);
+  transform: translateY(-2px);
+}
+
+.pv-tier-icon {
+  font-size: 20px;
+  line-height: 1;
+  flex: none;
+}
+
+.pv-tier-pill b {
+  display: block;
+  font: 600 13px/1.2 var(--f-pixel);
+  color: var(--text);
+}
+
+.pv-tier-pill small {
+  display: block;
+  font-size: 12px;
+  color: var(--dim);
+  margin-top: 2px;
+}
+
+.pv-hall-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  margin-top: 4px;
+}
+
+.pv-hall-cta-text b {
+  display: block;
+  font: 600 14px/1.3 var(--f-body);
+  color: var(--text);
+}
+
+.pv-hall-cta-text p {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--dim);
 }
 
 .pv-logos {
@@ -4763,6 +4878,21 @@ body.pv-on [data-split].in .pv-ch {
     order: -1;
     width: 50%;
     margin: 0 0 0 auto;
+  }
+
+  .pv-hall-tiers {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .pv-hall-cta {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .pv-hall-cta .pv-btn {
+    width: 100%;
+    justify-content: center;
   }
 
   .pv-logos {

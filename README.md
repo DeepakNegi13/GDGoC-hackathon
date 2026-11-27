@@ -1,9 +1,9 @@
-# Labyrinth
+# PeakHacks
 
-> **Labyrinth hackathon Organised by GDG NIT Hamirpur**  
+> **PeakHacks hackathon Organised by GDG NIT Hamirpur**  
 > *Author: Prashant*
 
-An interactive 3D website and virtual island experience for **Labyrinth**, a premier 36-hour in-person hackathon hosted at the National Institute of Technology (NIT), Hamirpur.
+An interactive 3D website and virtual island experience for **PeakHacks**, a premier 36-hour in-person hackathon hosted at the National Institute of Technology (NIT), Hamirpur.
 
 Built with Three.js and native ES modules, running completely in modern browsers with **zero build step**.
 

@@ -1,8 +1,8 @@
 {
-  "name": "labyrinth",
+  "name": "peakhacks",
   "version": "0.1.1",
   "private": true,
-  "description": "Labyrinth hackathon Organised by GDG NIT Hamirpur.",
+  "description": "PeakHacks hackathon Organised by GDG NIT Hamirpur.",
   "keywords": [
     "personal-website",
     "homepage",
