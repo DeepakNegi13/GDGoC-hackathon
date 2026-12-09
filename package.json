@@ -13,13 +13,13 @@
     "webring",
     "vibe-coding"
   ],
-  "homepage": "https://github.com/GDSC-NITH/gdg-hackathon#readme",
+  "homepage": "https://github.com/gdgoc-nith/gdg-hackathon#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/GDSC-NITH/gdg-hackathon.git"
+    "url": "git+https://github.com/gdgoc-nith/gdg-hackathon.git"
   },
   "bugs": {
-    "url": "https://github.com/GDSC-NITH/gdg-hackathon/issues"
+    "url": "https://github.com/gdgoc-nith/gdg-hackathon/issues"
   },
   "author": "Prashant",
   "license": "MIT",
