@@ -23,7 +23,7 @@ html, body, #world, #world canvas, dialog {
 /* Clickable elements inherit sword with pointer fallback */
 a, button, [role="button"],
 input[type="submit"], input[type="button"], input[type="reset"],
-summary, select, .mc-button, [data-go], .tag, .site-logo, .faq-box h3,
+summary, .mc-button, [data-go], .tag, .site-logo, .faq-box h3,
 #minimap, #minimap canvas, #hud button, #panel button, #siteBar button, #siteBar a,
 #phone .app, #phone .bar, #phone .back, .work-peek, .world-row, .world-refresh,
 #world[style*="pointer"], #world[style*="pointer"] canvas {
@@ -405,6 +405,7 @@ body:not(.pv-on) .signup :is(input, select, textarea) {
   font: 400 16px/1.5 var(--text); color: var(--ink); background: var(--field);
   box-shadow: 0 0 0 2px var(--field-edge);
 }
+body:not(.pv-on) .signup select { cursor: auto; }
 body:not(.pv-on) .signup textarea { min-height: 120px; resize: none; }
 body:not(.pv-on) .signup :is(input, select, textarea)::placeholder { color: var(--field-hint); }
 body:not(.pv-on) .signup :is(input, select, textarea):focus { outline: none; box-shadow: 0 0 0 2px var(--ink); }
