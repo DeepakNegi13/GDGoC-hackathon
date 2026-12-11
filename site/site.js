@@ -8,6 +8,7 @@ import { initNav, syncModeLinks, setupNavLinks } from './nav.js';
 import { initTags } from './tags.js';
 import { initTouchControls } from './touch.js';
 import { initChat } from './chat.js';
+import { initRegistration } from './register.js';
 
 const $ = s => document.querySelector(s);
 const body = document.body;
@@ -21,6 +22,7 @@ initHero({
 });
 initHint();
 initChat();
+initRegistration();
 
 if (!isPlain()) {
   // Clear any leftover hash (e.g. from previous card visits) so it doesn't trigger auto-flight on reload

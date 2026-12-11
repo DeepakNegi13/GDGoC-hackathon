@@ -2,7 +2,7 @@
 // reads (which side the active timeline card is on, how fast the past-events
 // rail moves, the void's progress).
 import { track, onFrame, onRead, state, reduced, goTo, measure } from './scroll.js';
-import { portrait, countUp } from './fx.js';
+import { portrait, countUp, setText } from './fx.js';
 import { ALIASES } from './data.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -185,23 +185,194 @@ function timeline(root) {
   });
 }
 
-// ---------- Prizes: the stage builds up while it is pinned ----------
+// ---------- Prizes: scroll-unlocked podium, XP bar & Loot Chest ----------
 function awards(root) {
   const sec = $('.pv-awards', root);
   if (!sec) return;
   const stage = $('.pv-stage', sec);
-  const cards = $$('.pv-prize', sec);
+  const pin = $('.pv-awards-pin', sec);
+  const p1 = $('.pv-prize.p1', sec), p2 = $('.pv-prize.p2', sec), p3 = $('.pv-prize.p3', sec);
+  // Reveal in countdown order as the visitor scrolls: 3rd -> 2nd -> 1st Champion.
+  const order = [p3, p2, p1].filter(Boolean);
+  const thresholds = [0.08, 0.24, 0.42];
   const counted = new Set();
-  track($('.pv-awards-pin', sec), p => {
+
+  const xpHud = $('.pv-xp-hud', sec);
+  const xpStatus = $('.pv-xp-status', sec);
+  const xpTotal = $('.pv-xp-total', sec);
+  const xpLvl = $('.pv-xp-lvl b', sec);
+  const xpSegs = $$('.pv-xp-bar i', sec);
+  const specials = $$('.pv-special[data-val]', sec);
+  const specialsVal = specials.reduce((sum, el) => sum + (Number(el.dataset.val) || 0), 0);
+  const tiersTotal = order.reduce((sum, el) => sum + (Number(el.dataset.val) || 0), 0) + specialsVal;
+  const poolTotal = Number(xpHud?.dataset.poolTotal) || tiersTotal;
+  const poolLabel = xpHud?.dataset.poolLabel || `₹${poolTotal.toLocaleString('en-IN')}`;
+  let lastSegs = -1, lastTotalStr = '', lastStatus = '', lastLvl = '';
+
+  const tierStatus = (p, full) =>
+    full ? `Full ${poolLabel} Hoard & Swag Ready` :
+    p > 0.42 ? '1st Place Champion Vault Unlocked' :
+    p > 0.24 ? '2nd Place Diamond Vault Unlocked' :
+    p > 0.08 ? '3rd Place Copper Vault Unlocked' :
+    'Scroll to unlock vault';
+
+  track(pin, p => {
     signals.awardsP = p;
     stage.style.setProperty('--p', p.toFixed(4));
-    cards.forEach((c, i) => {
-      const on = p > 0.08 + i * 0.12 || reduced;
+    let revealed = 0;
+    order.forEach((c, i) => {
+      const on = p > thresholds[i] || reduced;
       c.classList.toggle('in', on);
+      if (on) revealed += Number(c.dataset.val) || 0;
       const amt = c.querySelector('[data-count]');
-      if (on && !counted.has(c)) { counted.add(c); countUp(amt, { onDone: () => amt.classList.add('counted') }); }
+      if (on && amt && !counted.has(c)) {
+        counted.add(c);
+        countUp(amt, { onDone: () => amt.classList.add('counted') });
+      }
     });
+
+    const full = p >= 0.65 || reduced;
+    if (full) revealed = Math.max(revealed + specialsVal, poolTotal);
+
+    const prog = clamp(revealed / Math.max(1, poolTotal));
+    const segs = Math.round(prog * xpSegs.length);
+    if (segs !== lastSegs) {
+      lastSegs = segs;
+      xpSegs.forEach((s, i) => s.classList.toggle('is-lit', i < segs));
+    }
+    const totalStr = full ? `${poolLabel} Unlocked!` : `₹${revealed.toLocaleString('en-IN')} / ${poolLabel}`;
+    if (xpTotal && totalStr !== lastTotalStr) { lastTotalStr = totalStr; setText(xpTotal, totalStr); }
+    const lvlStr = String(Math.round(revealed / 1000));
+    if (xpLvl && lvlStr !== lastLvl) { lastLvl = lvlStr; setText(xpLvl, lvlStr); }
+    const stStr = tierStatus(p, full);
+    if (xpStatus && stStr !== lastStatus) { lastStatus = stStr; setText(xpStatus, stStr); }
   });
+
+  // Gentle 8-bit chiptune feedback only on explicit user clicks.
+  let audioCtx = null;
+  const playChime = kind => {
+    try {
+      if (window.__home?.sound && !window.__home.sound.on) return;
+      if (localStorage.getItem('terryhome-sound') === 'off') return;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const notes = kind === 'open' ? [523.25, 659.25, 783.99, 1046.5] : [587.33];
+      const now = audioCtx.currentTime;
+      notes.forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = kind === 'open' ? 'triangle' : 'square';
+        osc.frequency.setValueAtTime(freq, now + i * 0.055);
+        gain.gain.setValueAtTime(0.035, now + i * 0.055);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.055 + 0.14);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + i * 0.055);
+        osc.stop(now + i * 0.055 + 0.15);
+      });
+    } catch {}
+  };
+
+  // Loot chest: viewport scroll wiggle + auto-open on view + click to toggle + hotbar slot inspector.
+  const lootZone = $('.pv-loot-zone', sec);
+  if (lootZone) {
+    track(lootZone, p => {
+      lootZone.style.setProperty('--chest-p', p.toFixed(3));
+    }, { viewport: true });
+    const chestBtn = $('.pv-chest-btn', lootZone);
+    const chestPanel = $('#pvChestPanel', lootZone);
+    const sparksBox = $('.pv-chest-sparks', lootZone);
+    const slotBtns = $$('.pv-slot-btn', lootZone);
+    const tipBox = $('.pv-mc-tooltip', lootZone);
+    const tipName = $('.pv-mc-tip-name', lootZone);
+    const tipRarity = $('.pv-mc-tip-rarity', lootZone);
+    const tipStat = $('.pv-mc-tip-stat', lootZone);
+    const tipDesc = $('.pv-mc-tip-desc', lootZone);
+    let userToggled = false;
+
+    const burstSparks = () => {
+      if (reduced || !sparksBox) return;
+      const colors = ['#ffd166', '#4fd1c5', '#b388ff', '#2ecc71', '#ff9f43'];
+      for (let i = 0; i < 14; i++) {
+        const sp = document.createElement('i');
+        const ang = -Math.PI * (0.15 + Math.random() * 0.7);
+        const dist = 42 + Math.random() * 68;
+        sp.style.setProperty('--dx', `${(Math.cos(ang) * dist).toFixed(1)}px`);
+        sp.style.setProperty('--dy', `${(Math.sin(ang) * dist).toFixed(1)}px`);
+        sp.style.setProperty('--sc', colors[i % colors.length]);
+        sp.style.setProperty('--sd', `${(i * 18)}ms`);
+        sparksBox.append(sp);
+        sp.addEventListener('animationend', () => sp.remove(), { once: true });
+      }
+    };
+
+    const setChestOpen = open => {
+      lootZone.classList.toggle('is-open', open);
+      chestBtn?.setAttribute('aria-expanded', String(open));
+      if (chestPanel) chestPanel.hidden = !open;
+      if (open) burstSparks();
+    };
+
+    const autoIo = new IntersectionObserver(entries => {
+      if (!entries[0]?.isIntersecting) return;
+      autoIo.disconnect();
+      if (!userToggled && !lootZone.classList.contains('is-open')) setChestOpen(true);
+    }, { threshold: 0.35 });
+    autoIo.observe(lootZone);
+
+    const selectSlot = (idx, { sound = true } = {}) => {
+      const btn = slotBtns[idx];
+      if (!btn) return;
+      slotBtns.forEach((b, i) => {
+        const on = i === idx;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-selected', String(on));
+        b.tabIndex = on ? 0 : -1;
+      });
+      if (tipBox) {
+        if (btn.id) tipBox.setAttribute('aria-labelledby', btn.id);
+        tipBox.style.setProperty('--tone', btn.dataset.tone || '#b388ff');
+        if (tipName) setText(tipName, btn.dataset.name || '');
+        if (tipRarity) setText(tipRarity, btn.dataset.rarity || '');
+        if (tipStat) setText(tipStat, btn.dataset.stat || '');
+        if (tipDesc) setText(tipDesc, btn.dataset.desc || '');
+        tipBox.classList.remove('is-pop');
+        void tipBox.offsetWidth;
+        tipBox.classList.add('is-pop');
+      }
+      if (!lootZone.classList.contains('is-open')) setChestOpen(true);
+      if (sound) playChime('slot');
+    };
+
+    const toggleChest = () => {
+      userToggled = true;
+      const next = !lootZone.classList.contains('is-open');
+      setChestOpen(next);
+      playChime(next ? 'open' : 'slot');
+    };
+
+    chestBtn?.addEventListener('click', toggleChest);
+    slotBtns.forEach((b, i) => {
+      b.addEventListener('click', () => { userToggled = true; selectSlot(i); });
+      b.addEventListener('keydown', e => {
+        if (!/Arrow(Left|Right)/.test(e.key)) return;
+        e.preventDefault();
+        const n = (i + (e.key === 'ArrowRight' ? 1 : slotBtns.length - 1)) % slotBtns.length;
+        userToggled = true;
+        slotBtns[n].focus();
+        selectSlot(n);
+      });
+    });
+    lootZone.addEventListener('keydown', e => {
+      const maxKey = String(Math.min(9, slotBtns.length));
+      if (e.key >= '1' && e.key <= maxKey) {
+        const idx = Number(e.key) - 1;
+        if (slotBtns[idx]) { e.preventDefault(); userToggled = true; slotBtns[idx].focus(); selectSlot(idx); }
+      }
+    });
+  }
 }
 
 // ---------- Team: film strip that drifts, speeds up with scrolling, and drags ----------
@@ -412,8 +583,20 @@ function contact(root) {
     });
   });
   requestAnimationFrame(() => select(tabs[0]));
-  // "Become a partner" opens the message form.
-  document.addEventListener("click", e => { if (e.target.closest("[data-msg]") && tabs[1]) select(tabs[1]); });
+  // "Become a partner" opens the message form; "Pick this track" activates Register and fills Track.
+  document.addEventListener("click", e => {
+    if (e.target.closest("[data-msg]") && tabs[1]) select(tabs[1]);
+    const pick = !e.metaKey && !e.ctrlKey && e.target.closest("[data-track]");
+    if (!pick) return;
+    if (tabs[0] && tabs[0].getAttribute('aria-selected') !== 'true') select(tabs[0]);
+    const trackSelect = $('#Track', root) || document.getElementById('Track');
+    const target = pick.dataset.track.trim().toLowerCase();
+    const match = trackSelect && [...trackSelect.options].find(o => o.textContent.trim().toLowerCase() === target);
+    if (match) {
+      trackSelect.value = match.value;
+      trackSelect.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  });
   addEventListener('resize', () => select(tabs.find(t => t.getAttribute('aria-selected') === 'true')));
 }
 
