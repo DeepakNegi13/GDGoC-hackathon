@@ -30,7 +30,7 @@ export function initPageView() {
   glow(root);
   ripple(root);
   initHero(root);
-  initSections(root);
+  initSections(root, { skin: config.skin });
   initEmbers(root);
   measure(); kick();
   // Section positions are measured once and reused while scrolling. Re-measure

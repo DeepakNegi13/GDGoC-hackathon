@@ -609,32 +609,58 @@ function numbersHTML(c) {
   </section>`;
 }
 
+const NETHER_VINE_SVG = `<svg class="pv-nether-vine" viewBox="0 0 24 20" shape-rendering="crispEdges" aria-hidden="true">
+  <rect x="2" y="0" width="2" height="5" fill="#1b9c6e"/><rect x="4" y="2" width="2" height="6" fill="#2dd4bf"/>
+  <rect x="6" y="0" width="2" height="4" fill="#15803d"/><rect x="5" y="7" width="2" height="5" fill="#1b9c6e"/>
+  <rect x="10" y="0" width="2" height="7" fill="#22c55e"/><rect x="12" y="3" width="2" height="7" fill="#16a34a"/>
+  <rect x="11" y="9" width="2" height="4" fill="#4ade80"/><rect x="16" y="0" width="2" height="6" fill="#15803d"/>
+  <rect x="18" y="2" width="2" height="8" fill="#22c55e"/><rect x="17" y="10" width="2" height="4" fill="#16a34a"/>
+  <rect x="20" y="0" width="2" height="5" fill="#14532d"/>
+  <rect x="4" y="8" width="2" height="2" fill="#facc15"/><rect x="12" y="12" width="2" height="2" fill="#fb923c"/>
+  <rect x="18" y="13" width="2" height="2" fill="#facc15"/>
+</svg>`;
+
 function contactHTML(c) {
   return `
   <section class="pv-sec pv-contact" id="contact" data-sect="contact">
-    <div class="pv-wrap pv-contact-grid">
-      <div class="pv-contact-main">
-        ${head(9, 'Contact', 'Join the run', 'Register your team, or send the organisers a message.')}
-        <div class="pv-card pv-forms" data-r="up">
-          <div class="pv-tabs" role="tablist" aria-label="Contact">
-            <button role="tab" id="pvTabReg" aria-controls="pvPanelReg" aria-selected="true">Register</button>
-            <button role="tab" id="pvTabMsg" aria-controls="pvPanelMsg" aria-selected="false" tabindex="-1">Message us</button>
-            <i class="pv-tabs-ink" aria-hidden="true"></i>
-          </div>
-          <div class="pv-panel" id="pvPanelReg" role="tabpanel" aria-labelledby="pvTabReg"></div>
-          <div class="pv-panel" id="pvPanelMsg" role="tabpanel" aria-labelledby="pvTabMsg" hidden><p class="pv-muted">Loading the message form…</p></div>
-        </div>
+    <div class="pv-contact-bg" aria-hidden="true">
+      <div class="pv-contact-media">
+        <img class="pv-contact-img" src="assets/contact-nether-bg.jpg" alt="" decoding="async" loading="lazy">
       </div>
-      <aside class="pv-contact-side">
-        <div class="pv-card pv-venue" data-r="up" data-tilt>
-          <p class="pv-tier">Venue</p>
-          <h3>${esc(c.venue.place)}</h3>
-          <p>${esc(c.venue.address)}</p>
-          ${c.venue.map ? `<a class="pv-btn pv-btn-ghost pv-btn-sm" href="${esc(c.venue.map)}" target="_blank" rel="noopener"><span>Open in Google Maps</span><b aria-hidden="true">↗</b></a>` : ''}
-          <ul class="pv-travel">${c.venue.travel.map(t => `<li><b>${esc(t.title)}</b><span>${esc(t.text)}</span></li>`).join('')}</ul>
+      <div class="pv-contact-portal-glow"></div>
+      <div class="pv-contact-lava-glow"></div>
+      <canvas class="pv-contact-fx"></canvas>
+      <div class="pv-contact-shade"></div>
+    </div>
+    <div class="pv-wrap pv-contact-inner">
+      ${head(9, 'Contact', 'Join the run', 'Register your team, or send the organisers a message.', 'center pv-contact-head')}
+      <div class="pv-contact-grid">
+        <div class="pv-contact-main">
+          <div class="pv-card pv-forms pv-nether-card" data-r="up">
+            <span class="pv-mc-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            ${NETHER_VINE_SVG}
+            <div class="pv-tabs" role="tablist" aria-label="Contact">
+              <button role="tab" id="pvTabReg" aria-controls="pvPanelReg" aria-selected="true">Register</button>
+              <button role="tab" id="pvTabMsg" aria-controls="pvPanelMsg" aria-selected="false" tabindex="-1">Message us</button>
+              <i class="pv-tabs-ink" aria-hidden="true"></i>
+            </div>
+            <div class="pv-panel" id="pvPanelReg" role="tabpanel" aria-labelledby="pvTabReg"></div>
+            <div class="pv-panel" id="pvPanelMsg" role="tabpanel" aria-labelledby="pvTabMsg" hidden><p class="pv-muted">Loading the message form…</p></div>
+          </div>
         </div>
-        <div class="pv-faq" data-r="up"><p class="pv-tier">FAQ</p></div>
-      </aside>
+        <aside class="pv-contact-side">
+          <div class="pv-card pv-venue pv-nether-card" data-r="up" data-tilt>
+            <span class="pv-mc-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            ${NETHER_VINE_SVG}
+            <p class="pv-tier">Venue</p>
+            <h3>${esc(c.venue.place)}</h3>
+            <p>${esc(c.venue.address)}</p>
+            ${c.venue.map ? `<a class="pv-btn pv-btn-ghost pv-btn-sm pv-venue-map" href="${esc(c.venue.map)}" target="_blank" rel="noopener"><span>Open in Google Maps</span><b aria-hidden="true">↗</b></a>` : ''}
+            <ul class="pv-travel">${c.venue.travel.map(t => `<li><b>${esc(t.title)}</b><span>${esc(t.text)}</span></li>`).join('')}</ul>
+          </div>
+          <div class="pv-faq" data-r="up"><p class="pv-tier">FAQ</p></div>
+        </aside>
+      </div>
     </div>
     ${slot('contact', 'idle', 'front', 'data-travel="run"')}
   </section>`;
@@ -644,9 +670,7 @@ function voidHTML() {
   return `
   <footer class="pv-void" id="void" data-sect="void">
     <div class="pv-pin pv-void-pin"><div class="pv-stage pv-void-stage">
-      <div class="pv-void-floor" aria-hidden="true"><i></i></div>
-      <div class="pv-rays" aria-hidden="true">${'<i></i>'.repeat(6)}</div>
-      <i class="pv-void-flash" aria-hidden="true"></i>
+      <canvas class="pv-end-canvas" aria-hidden="true"></canvas>
       ${slot('crater', 'flail', 'front', 'data-sticky data-move="crater" data-travel="jump"')}
     </div>
     <div class="pv-void-over"><div class="pv-void-over-in">
@@ -719,7 +743,14 @@ export function build({ mail = '' } = {}) {
   const form = $('#register form.signup');
   if (form) {
     const submitBtn = form.querySelector('button[type="submit"]');
-    if (submitBtn) submitBtn.innerHTML = `${DEVFOLIO_MARK_WHITE}<span>Apply with Devfolio</span>`;
+    if (submitBtn) submitBtn.innerHTML = `${DEVFOLIO_MARK_WHITE}<span>Apply with Devfolio</span><b aria-hidden="true">↗</b>`;
+    const foot = form.querySelector('.mailbox-foot');
+    if (foot && !foot.querySelector('.pv-devfolio-direct')) {
+      const note = document.createElement('p');
+      note.className = 'pv-devfolio-note';
+      note.innerHTML = `Registrations run on Devfolio · <a class="pv-devfolio-direct" href="${DEVFOLIO_PORTAL_URL}" target="_blank" rel="noopener">Open portal directly ↗</a>`;
+      foot.after(note);
+    }
     $('#pvPanelReg', root).append(form);
   }
   const faq = $('.pv-faq', root);
