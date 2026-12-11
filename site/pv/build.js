@@ -110,9 +110,8 @@ const DEVFOLIO_MARK_WHITE = '<svg viewBox="0 0 115.46 123.46" fill="#fff" width=
 function devfolioButtonHTML() {
   return `
         <div class="pv-devfolio-wrap">
-          <div class="apply-button" data-hackathon-slug="peakhacks-2027" data-button-theme="light" style="height: 44px; width: 312px">
-            <a class="pv-btn pv-btn-fire pv-devfolio-fallback" href="${DEVFOLIO_PORTAL_URL}" target="_blank" rel="noopener"><span>Apply with Devfolio</span><b aria-hidden="true">↗</b></a>
-          </div>
+          <a class="pv-devfolio-fallback" href="${DEVFOLIO_PORTAL_URL}" target="_blank" rel="noopener">${DEVFOLIO_MARK_WHITE}<span>Apply with Devfolio</span></a>
+          <div class="apply-button" data-hackathon-slug="peakhacks-2027" data-button-theme="light" style="height: 44px; width: 312px"></div>
         </div>`;
 }
 
@@ -726,7 +725,43 @@ export function build({ mail = '' } = {}) {
   const faq = $('.pv-faq', root);
   for (const d of $$('#faq details')) faq.append(d);
   messageForm($('#pvPanelMsg', root), mail);
+  initDevfolioFallback(root);
   return { root, content: c };
+}
+
+// Keep the Devfolio Blue fallback visible unless that specific Devfolio iframe boots on an allowed host.
+function initDevfolioFallback(root) {
+  const wraps = $$('.pv-devfolio-wrap', root);
+  if (!wraps.length) return;
+  const isLocal = location.hostname === 'localhost' || location.hostname.endsWith('.localhost');
+  if (!isLocal && location.protocol !== 'https:') return;
+
+  let hostAllowed = isLocal;
+  const loadedWindows = new WeakSet();
+
+  const tryReveal = () => {
+    if (!hostAllowed) return;
+    for (const w of wraps) {
+      if (w.classList.contains('is-sdk-ready')) continue;
+      const frame = w.querySelector('iframe.devfolio-button-iframe');
+      if (frame?.contentWindow && loadedWindows.has(frame.contentWindow)) {
+        setTimeout(() => w.classList.add('is-sdk-ready'), 900);
+      }
+    }
+  };
+
+  window.addEventListener('message', e => {
+    if (e.origin === 'https://apply.devfolio.co' && e.data?.type === 'BUTTON_IFRAME_LOADED' && e.source) {
+      loadedWindows.add(e.source);
+      tryReveal();
+    }
+  });
+
+  if (!isLocal) {
+    fetch('https://api.devfolio.co/api/hackathons/peakhacks-2027', { mode: 'cors' })
+      .then(() => { hostAllowed = true; tryReveal(); })
+      .catch(() => { hostAllowed = false; });
+  }
 }
 
 // The guestbook opens the visitor's email app (AGENTS.md "Guestbook").

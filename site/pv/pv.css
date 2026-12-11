@@ -1196,22 +1196,60 @@ body.pv-on [data-split].in .pv-ch {
 }
 
 .pv-devfolio-wrap {
-  display: flex;
+  position: relative;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: 312px;
   max-width: 100%;
   min-height: 44px;
 }
 
-.pv-hero-cta .apply-button,
-.pv-hero-cta iframe.devfolio-button-iframe {
+.pv-devfolio-wrap .apply-button,
+.pv-devfolio-wrap iframe.devfolio-button-iframe {
+  position: absolute;
+  inset: 0;
+  margin: auto;
   max-width: 100%;
+  opacity: 0;
+  pointer-events: none;
 }
 
-.pv-hero-cta .pv-devfolio-fallback {
-  width: 100%;
+.pv-devfolio-wrap.is-sdk-ready .apply-button,
+.pv-devfolio-wrap.is-sdk-ready iframe.devfolio-button-iframe {
+  position: static;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.pv-devfolio-wrap.is-sdk-ready .pv-devfolio-fallback {
+  display: none;
+}
+
+.pv-devfolio-fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: min(312px, 100%);
   height: 44px;
-  --h: 44px;
+  padding: 0 20px;
+  border-radius: 10px;
+  background: #3770ff;
+  color: #ffffff;
+  font: 700 16px/1 var(--f-body);
+  letter-spacing: .005em;
+  text-decoration: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 8px 22px -8px rgba(55, 112, 255, .65);
+  transition: background .15s ease, transform .1s ease;
+}
+
+.pv-devfolio-fallback:hover {
+  background: #2f62e6;
+}
+
+.pv-devfolio-fallback:active {
+  transform: scale(.98);
 }
 
 .pv-hero-cta .pv-btn-ghost {
