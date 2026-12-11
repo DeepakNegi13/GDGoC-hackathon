@@ -1426,6 +1426,21 @@ body.pv-on [data-split].in .pv-ch {
   transform: translateX(-50%);
 }
 
+.pv-tl-now-wrap {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.pv-tl-now-sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+
 .pv-tl-now {
   position: absolute;
   left: 50%;
@@ -1437,7 +1452,7 @@ body.pv-on [data-split].in .pv-ch {
   align-items: center;
   padding: 6px 14px;
   border-radius: 999px;
-  background: rgba(12, 7, 6, .8);
+  background: #161210;
   border: 1px solid var(--line2);
   white-space: nowrap;
   font: 400 11px/1.2 var(--f-label);
@@ -5976,7 +5991,8 @@ body.pv-on [data-split].in .pv-ch {
     min-height: 100vh;
   }
 
-  .pv-tl-sticky {
+  .pv-tl-sticky,
+  .pv-tl-now-sticky {
     display: none;
   }
 }
