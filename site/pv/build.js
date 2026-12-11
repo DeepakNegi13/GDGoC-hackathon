@@ -105,6 +105,7 @@ const slot = (name, pose, face = 'front', extra = '') =>
   `<div class="pv-slot pv-slot-${name}" data-slot="${name}" data-pose="${pose}" data-face="${face}" ${extra} aria-hidden="true"><i class="pv-slot-glow"></i></div>`;
 
 function heroHTML(c) {
+  const cubeIcon = '<svg class="pv-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8 20 7.4v9.2L12 21.2 4 16.6V7.4z"/><path d="m4 7.4 8 4.6 8-4.6M12 12v9.2"/></svg>';
   return `
   <section class="pv-hero" id="top" data-sect="top" aria-labelledby="pvTitle">
     <div class="pv-hero-bg" aria-hidden="true">
@@ -112,15 +113,15 @@ function heroHTML(c) {
       <div class="pv-hero-shade"></div>
     </div>
     <div class="pv-hero-inner">
-      <p class="pv-eyebrow pv-intro"><i class="pv-dot"></i><span data-scramble>${esc(c.eyebrow || 'GDG on Campus · NIT Hamirpur presents')}</span></p>
-      <h1 class="pv-wordmark" id="pvTitle"><span class="sr">PeakHacks</span><canvas aria-hidden="true"></canvas></h1>
+      <p class="pv-eyebrow pv-intro"><img class="pv-eyebrow-icon" src="assets/favicon.png" alt="" width="16" height="16"><span data-scramble>${esc(c.eyebrow || 'GDG on Campus · NIT Hamirpur presents')}</span></p>
+      <h1 class="pv-wordmark pv-intro" id="pvTitle"><span class="sr">PeakHacks</span><img class="pv-wordmark-img" src="assets/hero-title.png" alt="" width="2172" height="724" decoding="async" fetchpriority="high" aria-hidden="true"></h1>
       <div class="pv-count pv-intro" role="timer" aria-label="Time until hacking starts" data-starts="${esc(c.starts)}" data-ends="${esc(c.ends)}"></div>
       <div class="pv-hero-cta pv-intro">
         <a class="pv-btn pv-btn-fire" href="#contact" data-to="contact"><span>Register now</span><b aria-hidden="true">→</b></a>
-        <a class="pv-btn pv-btn-ghost" href="${esc(threeDHref())}" data-3d><span>Explore our world</span><b aria-hidden="true">◈</b></a>
+        <a class="pv-btn pv-btn-ghost" href="${esc(threeDHref())}" data-3d><span>Explore our world</span>${cubeIcon}</a>
       </div>
     </div>
-    <a class="pv-cue" href="#about" data-to="about" aria-label="Scroll to About"><span class="pv-mouse"><i></i></span><span>Scroll to enter</span></a>
+    <a class="pv-cue" href="#about" data-to="about" aria-label="Scroll to About"><span class="pv-mouse"><i></i></span><span>Scroll to explore</span></a>
   </section>`;
 }
 
@@ -631,21 +632,35 @@ function voidHTML() {
   </footer>`;
 }
 
+const NAV_ICONS = {
+  about: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  timeline: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+  partners: '<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a2 2 0 0 0 2 3M17 6h3a2 2 0 0 1-2 3M12 14v4M8 21h8"/>',
+  awards: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8M12 8C9.5 8 8 6.5 8 5a2 2 0 0 1 4 0M12 8c2.5 0 4-1.5 4-3a2 2 0 0 0-4 0"/>',
+  crew: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="3.5"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a3.5 3.5 0 0 1 0 6.75"/>',
+  past: '<path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1-4.4-4.3 6.1-.9z"/>',
+  quests: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  contact: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+};
+const navIcon = id => `<svg class="pv-nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAV_ICONS[id] || ''}</svg>`;
+
 function barHTML() {
-  const links = SECTIONS.map(s => `<a href="#${s.id}" data-to="${s.id}">${esc(s.label)}</a>`).join('');
+  const cubeIcon = '<svg class="pv-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8 20 7.4v9.2L12 21.2 4 16.6V7.4z"/><path d="m4 7.4 8 4.6 8-4.6M12 12v9.2"/></svg>';
+  const boltIcon = '<svg class="pv-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 4.5 13.5H11L10 22l8.5-11.5H12z"/></svg>';
+  const links = SECTIONS.map(s => `<a href="#${s.id}" data-to="${s.id}">${navIcon(s.id)}<span>${esc(s.label)}</span></a>`).join('');
   return `
   <header class="pv-bar is-top" id="pvBar">
     <a class="pv-brand" href="#top" data-to="top"><img src="assets/favicon.png" alt="" width="26" height="26"><span>PeakHacks</span></a>
     <nav class="pv-nav" aria-label="Sections">${links}<i class="pv-nav-ink" aria-hidden="true"></i></nav>
     <div class="pv-bar-end">
-      <a class="pv-btn pv-btn-ghost pv-btn-sm pv-hide-sm" href="${esc(threeDHref())}" data-3d><span>Explore 3D</span></a>
-      <a class="pv-btn pv-btn-fire pv-btn-sm" href="#contact" data-to="contact"><span>Register</span></a>
+      <a class="pv-btn pv-btn-ghost pv-btn-sm pv-hide-sm" href="${esc(threeDHref())}" data-3d><span>Explore 3D</span>${cubeIcon}</a>
+      <a class="pv-btn pv-btn-fire pv-btn-sm" href="#contact" data-to="contact">${boltIcon}<span>Register</span></a>
       <button class="pv-burger" type="button" aria-expanded="false" aria-controls="pvMenu" aria-label="Open menu"><i></i><i></i></button>
     </div>
   </header>
   <div class="pv-menu" id="pvMenu" hidden>
     <nav aria-label="Menu">${SECTIONS.map((s, i) => `<a href="#${s.id}" data-to="${s.id}" style="--i:${i}"><span>${pad(i + 1)}</span>${esc(s.label)}</a>`).join('')}</nav>
-    <a class="pv-btn pv-btn-ghost" href="${esc(threeDHref())}" data-3d style="--i:${SECTIONS.length}"><span>Explore our world in 3D</span><b aria-hidden="true">◈</b></a>
+    <a class="pv-btn pv-btn-ghost" href="${esc(threeDHref())}" data-3d style="--i:${SECTIONS.length}"><span>Explore our world in 3D</span>${cubeIcon}</a>
   </div>
   <div class="pv-progress" aria-hidden="true"><i></i></div>`;
 }

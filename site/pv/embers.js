@@ -23,7 +23,7 @@ export function initEmbers(root) {
   };
   size();
   addEventListener('resize', size);
-  const COLORS = ['255,138,61', '255,200,97', '255,90,31', '79,209,197'];
+  const COLORS = ['52,211,153', '16,185,129', '125,211,252', '251,191,36'];
   const P = Array.from({ length: N }, () => spawn({}, true));
   function spawn(p, anywhere = false) {
     p.x = Math.random() * w;

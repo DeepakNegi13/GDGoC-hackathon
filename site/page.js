@@ -22,7 +22,7 @@ export function initPageView() {
   // pv.css styles <html> by this class; html:has(body.pv-on) made every DOM
   // change (even a counter's text) re-check the root's style.
   document.documentElement.classList.add('pv-page');
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#0b0807');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#08111b');
   split(root);
   reveal(root);
   tilt(root);
@@ -59,12 +59,12 @@ export function initPageView() {
     .then(api => { window.__pv = { mascot: api }; })
     .catch(err => console.warn('Page view runner:', err));
 
-  // Observe every station, including the one at a restored scroll position.
+  // Observe every station, including the one just below the fold after the hero intro.
   const nearStage = new IntersectionObserver(entries => {
     if (!entries.some(entry => entry.isIntersecting)) return;
     nearStage.disconnect();
     const delay = scrollY === 0 ? Math.max(0, introEnd - performance.now()) : 0;
     setTimeout(startRunner, delay);
-  }, { rootMargin: '64px 0px' });
+  }, { rootMargin: '260px 0px' });
   root.querySelectorAll('[data-slot]').forEach(slot => nearStage.observe(slot));
 }

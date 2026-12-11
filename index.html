@@ -39,10 +39,12 @@
       }
       if (params.has('plain')) {
         document.documentElement.classList.add('pv-boot');
-        // The hero poster first; the page view's modules follow the import map below.
-        const poster = Object.assign(document.createElement('link'), { rel: 'preload', as: 'image', href: `assets/hero/bg-${matchMedia('(max-aspect-ratio: 4/5)').matches ? 'tall' : 'wide'}.webp` });
+        // The hero poster & title artwork first; page-view modules follow the import map below.
+        const poster = Object.assign(document.createElement('link'), { rel: 'preload', as: 'image', href: `assets/hero-${matchMedia('(max-aspect-ratio: 4/5)').matches ? 'mobile' : 'bg'}.png` });
         poster.setAttribute('fetchpriority', 'high');
-        document.head.append(poster);
+        const titleArt = Object.assign(document.createElement('link'), { rel: 'preload', as: 'image', href: 'assets/hero-title.png' });
+        titleArt.setAttribute('fetchpriority', 'high');
+        document.head.append(poster, titleArt);
         return;
       }
     })();
