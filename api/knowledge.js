@@ -34,14 +34,13 @@ export const HACKATHON_CONTEXT = `
 ## Prizes
 - Total prize pool: ₹85,000 and more coming !!
 - 🥇 First place (overall winner): ₹30,000 — winner trophy, direct fast-track sponsor interviews, and high-tier hardware perks.
-- 🥈 Second place (runner-up): ₹20,000 — runner-up trophy, sponsor cloud credits, accelerator mentorship sessions.
+- 🥈 Second place: ₹20,000 — second place trophy, sponsor cloud credits, accelerator mentorship sessions.
 - 🥉 Third place: ₹15,000 — third place plaque and developer tooling credits.
 - 🌱 Best Beginner: ₹5,000 — top project built entirely by first-time hackathon attendees.
 - ⚡ Best All-Girls Team: ₹5,000 — top-performing all-women hacker team.
 - 🛠️ Best Hardware Hack: ₹5,000 — most innovative project integrating hardware or physical computing.
 - 🏛️ NITH Campus Challenge: ₹5,000 — best solution solving campus or student life challenges at NIT Hamirpur.
-- Every attendee receives: an embroidered PeakHacks hoodie, holographic sticker pack, stainless steel bottle,
-  and an NFC participant passport.
+- Every attendee receives: a limited-edition PeakHacks T-Shirt and holographic sticker pack.
 - Judging criteria: innovation, technical complexity, design and usability, and impact. Teams demo live to the
   judging panel at the end.
 

@@ -285,13 +285,13 @@ const ORE_ICON = {
 
 const LOOT_META = [
   {
-    match: /hoodie|jacket|sweatshirt/i,
-    label: 'Hoodie',
-    rarity: 'EPIC ARMOR',
+    match: /t-?shirt|tee|shirt/i,
+    label: 'T-Shirt',
+    rarity: 'EPIC APPAREL',
     tone: '#b388ff',
-    stat: '+10 Warmth · +5 Hacker Drip',
-    desc: 'Heavyweight embroidered edition forged for overnight maze runs at NIT Hamirpur.',
-    svg: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path d="M5 2h6l3 3v7h-3v2H5v-2H2V5z" fill="#1b1c20"/><path d="M5 3h6l2 2v6h-2v2H5v-2H3V5z" fill="#456d38"/><rect x="6" y="3" width="4" height="2" fill="#2c4526"/><rect x="6" y="7" width="4" height="2" fill="#d6bd86"/></svg>`,
+    stat: '+10 Comfort · +5 Hacker Drip',
+    desc: 'Limited-edition PeakHacks T-Shirt forged for overnight building at NIT Hamirpur.',
+    svg: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 2h2l1 2h2l1-2h2l3 3-2 2-1-1v8H4V6L3 7 1 5z" fill="#1b1c20"/><path d="M4 3h2l1 2h2l1-2h2l2 2-1 1-1-1v8H4V5L3 6 2 5z" fill="#456d38"/><rect x="6" y="7" width="4" height="2" fill="#d6bd86"/></svg>`,
   },
   {
     match: /sticker|decal/i,
@@ -301,24 +301,6 @@ const LOOT_META = [
     stat: '+8 Laptop Armor · Prism Glint',
     desc: 'Die-cut GDG, voxel mascot, and Nether portal stickers with iridescent foil.',
     svg: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="3" width="10" height="10" fill="#182026"/><rect x="4" y="4" width="8" height="8" fill="#4fd1c5"/><rect x="5" y="5" width="6" height="6" fill="#ffd166"/><rect x="6" y="6" width="4" height="4" fill="#9b5de5"/><rect x="5" y="5" width="2" height="2" fill="#ffffff"/></svg>`,
-  },
-  {
-    match: /bottle|flask|tumbler/i,
-    label: 'Bottle',
-    rarity: 'POTION OF FOCUS',
-    tone: '#6fe3b5',
-    stat: '24:00 Hydration Buff',
-    desc: 'Insulated steel bottle keeping cold brew or chai hot through midnight commits.',
-    svg: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="6" y="2" width="4" height="2" fill="#3a3d45"/><rect x="5" y="4" width="6" height="10" fill="#1f242c"/><rect x="6" y="5" width="4" height="8" fill="#a9b0b8"/><rect x="6" y="5" width="1" height="8" fill="#e6ecf2"/><rect x="7" y="8" width="2" height="2" fill="#4fd1c5"/></svg>`,
-  },
-  {
-    match: /passport|badge|nfc|pass/i,
-    label: 'Passport',
-    rarity: 'PORTAL KEY',
-    tone: '#f7be16',
-    stat: 'Tap Check-In · Meal Pass',
-    desc: 'Tap-enabled builder badge unlocking meals, mentor queues, and midnight trivia.',
-    svg: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="2" width="10" height="12" fill="#1f1a16"/><rect x="4" y="3" width="8" height="10" fill="#3b2d22"/><rect x="5" y="5" width="6" height="3" fill="#f7be16"/><rect x="5" y="9" width="6" height="1" fill="#4fd1c5"/><rect x="5" y="11" width="4" height="1" fill="#adbf96"/></svg>`,
   },
 ];
 

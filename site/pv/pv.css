@@ -2767,7 +2767,9 @@ body.pv-on [data-split].in .pv-ch {
 /* Minecraft Inventory Hotbar */
 .pv-hotbar {
   display: grid;
-  grid-template-columns: repeat(var(--loot-cols, 4), minmax(0, 1fr));
+  grid-template-columns: repeat(var(--loot-cols, 2), minmax(88px, 128px));
+  width: fit-content;
+  max-width: 100%;
   gap: 6px;
   padding: 6px;
   background: #1a1c18;
@@ -5632,19 +5634,29 @@ body.pv-on [data-split].in .pv-ch {
   }
 
   .pv-prize-card {
-    padding: 8px 10px;
+    padding: 9px 10px;
+  }
+
+  .pv-prize-top {
+    gap: 5px;
+  }
+
+  .pv-prize-rank {
+    font-size: 9.5px;
+    letter-spacing: .09em;
+    white-space: nowrap;
   }
 
   .pv-prize-perks,
-  .pv-pedestal,
+  .pv-prize.p1 .pv-pedestal,
   .pv-awards-hint {
     display: none;
   }
 
   .pv-slot-trophy {
-    height: 28vh;
-    height: 28svh;
-    max-height: 240px;
+    height: 24vh;
+    height: 24svh;
+    max-height: 205px;
     width: 60%;
     justify-self: center;
     align-self: center;
@@ -5653,10 +5665,52 @@ body.pv-on [data-split].in .pv-ch {
 
   .pv-prize.p2,
   .pv-prize.p3 {
-    justify-self: center;
-    align-self: start;
-    margin-top: 4px;
+    width: 100%;
+    justify-self: stretch;
+    align-self: end;
+    margin-top: 0;
     margin-bottom: 0;
+  }
+
+  .pv-prize.p2 .pv-prize-card,
+  .pv-prize.p3 .pv-prize-card {
+    width: 100%;
+    max-width: none;
+  }
+
+  .pv-prize.p2 .pv-pedestal,
+  .pv-prize.p3 .pv-pedestal {
+    display: flex;
+    width: 88%;
+    max-width: none;
+    margin-top: 6px;
+    filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .65));
+  }
+
+  .pv-prize.p2 .pv-pedestal-top,
+  .pv-prize.p3 .pv-pedestal-top {
+    height: 4px;
+    border: 0;
+    border-radius: 6px 6px 2px 2px;
+    background: linear-gradient(90deg, rgba(255, 132, 56, .75), #ffe39a 50%, rgba(255, 132, 56, .75));
+    box-shadow: 0 0 12px rgba(255, 168, 76, .65);
+  }
+
+  .pv-prize.p2 .pv-pedestal-face,
+  .pv-prize.p3 .pv-pedestal-face {
+    border: 1px solid rgba(255, 178, 102, .22);
+    border-top: 0;
+    border-radius: 0 0 10px 10px;
+    background: linear-gradient(180deg, #352b25 0%, #1c1816 100%);
+    box-shadow: inset 0 4px 10px rgba(255, 168, 76, .16), inset 0 -4px 8px rgba(0, 0, 0, .65);
+  }
+
+  .pv-prize.p2 .pv-pedestal-face {
+    height: 36px;
+  }
+
+  .pv-prize.p3 .pv-pedestal-face {
+    height: 20px;
   }
 
   /* The ring is placed in the trophy's grid cell so it stays around the trophy's base. */
@@ -5699,7 +5753,8 @@ body.pv-on [data-split].in .pv-ch {
   }
 
   .pv-hotbar {
-    grid-template-columns: repeat(var(--loot-cols-sm, 4), minmax(0, 1fr));
+    width: 100%;
+    grid-template-columns: repeat(var(--loot-cols-sm, 2), minmax(0, 1fr));
     gap: 5px;
     padding: 5px;
   }
