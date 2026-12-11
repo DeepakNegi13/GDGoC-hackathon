@@ -206,8 +206,10 @@ function timelineHTML(c) {
         <div class="pv-tl-stage">
           <div class="pv-tl-floor"><i></i></div>
           ${slot('timeline', 'run', 'front', 'data-travel="run" data-sticky data-enter="horizon"')}
-          <p class="pv-tl-now"><span>Now</span><b>—</b></p>
         </div>
+      </div></div>
+      <div class="pv-tl-now-wrap" aria-hidden="true"><div class="pv-tl-now-sticky">
+        <p class="pv-tl-now"><span>Now</span><b>—</b></p>
       </div></div>
       <div class="pv-tl-spine" aria-hidden="true"><i></i><b></b></div>
       <ol class="pv-tl-list">${items}</ol>

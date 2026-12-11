@@ -98,10 +98,12 @@ function bar(root) {
 function timeline(root) {
   const sec = $('.pv-tl', root);
   if (!sec) return;
-  const fill = $('.pv-tl-spine i', sec), tip = $('.pv-tl-spine b', sec), floor = $('.pv-tl-floor i', sec), now = $('.pv-tl-now b', sec);
+  const fill = $('.pv-tl-spine i', sec), tip = $('.pv-tl-spine b', sec), floor = $('.pv-tl-floor i', sec), nowBox = $('.pv-tl-now', sec), now = $('.pv-tl-now b', sec);
   const tlStage = $('.pv-tl-stage', sec);
   const items = $$('.pv-tl-item', sec);
+  const NOW_GAP = 12;
   let active = null, secH = sec.offsetHeight, currentP = 0, stageY = -1, stageH = 120, isWide = wide();
+  let rTop = 0, nowTop = 0, hasNow = false, lastLineY = -1;
   addEventListener('resize', () => { secH = sec.offsetHeight; isWide = wide(); });
   // Per-frame values go straight to the elements that show them, as plain
   // (non-inherited) properties. Custom properties on the item restyled its
@@ -114,11 +116,17 @@ function timeline(root) {
     card.append(dim);
     return { bar: $('.pv-tl-prog b', it), card, dim };
   });
+  function drawSpine(y) {
+    if (Math.abs(y - lastLineY) <= 0.05) return;
+    lastLineY = y;
+    const scale = secH > 0 ? clamp(y / secH, 0, 1) : 0;
+    fill.style.transform = `scaleY(${scale.toFixed(5)})`;
+    // The glowing head of the lava rides the end of the fill.
+    tip.style.transform = `translate3d(-50%, ${y.toFixed(1)}px, 0)`;
+  }
   track(sec, p => {
     currentP = p;
-    fill.style.transform = `scaleY(${p})`;
-    // The glowing head of the lava rides the end of the fill.
-    tip.style.transform = `translate3d(-50%, ${(p * secH).toFixed(1)}px, 0)`;
+    if (!hasNow) drawSpine(p * secH);
     // The grid repeats every 90 px, so sliding the plane by the remainder
     // moves it like scrolling its background, without repainting the floor.
     floor.style.transform = `rotateX(74deg) translate3d(0, ${((p * 2400) % 90).toFixed(1)}px, 0)`;
@@ -128,23 +136,35 @@ function timeline(root) {
   let onScreen = false;
   onRead(() => {
     const r = sec.getBoundingClientRect();
+    rTop = r.top;
+    if (r.height > 0) secH = r.height;
     onScreen = r.bottom > 0 && r.top < state.vh;
     if (!onScreen) return;
     for (let i = 0; i < items.length; i++) boxes[i] = items[i].getBoundingClientRect();
     if (tlStage && !isWide) stageH = tlStage.offsetHeight || 120;
+    if (nowBox) {
+      const nr = nowBox.getBoundingClientRect();
+      hasNow = nr.height > 0 && nr.width > 0;
+      nowTop = nr.top;
+    } else {
+      hasNow = false;
+    }
   });
   onFrame(dt => {
     if (!onScreen) { signals.tlSide = 0; stageY = -1; return; }
+    const lineY = hasNow ? clamp(nowTop - NOW_GAP - rTop, 0, secH) : currentP * secH;
+    if (hasNow) drawSpine(lineY);
     const mid = state.vh * (isWide ? 0.55 : 0.6);
+    const headY = hasNow ? rTop + lineY : mid;
     let best = null, bd = 1e9;
     for (let i = 0; i < items.length; i++) {
       const it = items[i], b = boxes[i];
       const c = b.top + b.height / 2;
       const d = Math.abs(c - mid);
       if (d < bd) { bd = d; best = it; }
-      // Cards appear as they rise into view; the node lights once the runner reaches it.
+      // Cards appear as they rise into view; the node lights once the head reaches it.
       it.classList.toggle('is-past', b.top < state.vh * 0.82);
-      it.classList.toggle('is-lit', c < mid + 10);
+      it.classList.toggle('is-lit', c < headY + 10);
       // prog: how far the runner is through this event (its progress bar).
       // far: distance from the runner's line, for depth (dim and shrink a little).
       const prog = clamp((mid - b.top) / Math.max(1, b.height + 22));
