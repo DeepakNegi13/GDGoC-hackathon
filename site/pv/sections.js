@@ -412,8 +412,20 @@ function contact(root) {
     });
   });
   requestAnimationFrame(() => select(tabs[0]));
-  // "Become a partner" opens the message form.
-  document.addEventListener("click", e => { if (e.target.closest("[data-msg]") && tabs[1]) select(tabs[1]); });
+  // "Become a partner" opens the message form; "Pick this track" activates Register and fills Track.
+  document.addEventListener("click", e => {
+    if (e.target.closest("[data-msg]") && tabs[1]) select(tabs[1]);
+    const pick = !e.metaKey && !e.ctrlKey && e.target.closest("[data-track]");
+    if (!pick) return;
+    if (tabs[0] && tabs[0].getAttribute('aria-selected') !== 'true') select(tabs[0]);
+    const trackSelect = $('#Track', root) || document.getElementById('Track');
+    const target = pick.dataset.track.trim().toLowerCase();
+    const match = trackSelect && [...trackSelect.options].find(o => o.textContent.trim().toLowerCase() === target);
+    if (match) {
+      trackSelect.value = match.value;
+      trackSelect.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  });
   addEventListener('resize', () => select(tabs.find(t => t.getAttribute('aria-selected') === 'true')));
 }
 
