@@ -11,12 +11,11 @@ const stationOf = id => STATIONS.find(s => s.id === id);
 
 export function syncModeLinks() {
   const url = new URL(location.href);
+  url.searchParams.delete('plain');
   if (isPlain()) {
-    url.searchParams.delete('plain');
     url.searchParams.set('3d', '');
   } else {
     url.searchParams.delete('3d');
-    url.searchParams.set('plain', '');
   }
   url.hash = '';
   const searchStr = url.search.replace(/=(?=&|$)/g, '');

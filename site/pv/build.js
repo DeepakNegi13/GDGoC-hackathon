@@ -125,7 +125,7 @@ function heroHTML(c) {
     </div>
     <div class="pv-hero-inner">
       <p class="pv-eyebrow pv-intro"><img class="pv-eyebrow-icon" src="assets/favicon.png" alt="" width="16" height="16"><span data-scramble>${esc(c.eyebrow || 'GDG on Campus · NIT Hamirpur presents')}</span></p>
-      <h1 class="pv-wordmark pv-intro" id="pvTitle"><span class="sr">PeakHacks</span><img class="pv-wordmark-img" src="assets/hero-title.png" alt="" width="2172" height="724" decoding="async" fetchpriority="high" aria-hidden="true"></h1>
+      <h1 class="pv-wordmark pv-intro" id="pvTitle"><span class="sr">PeakHacks</span><img class="pv-wordmark-img" src="assets/hero-title.webp" alt="" width="1480" height="493" decoding="async" fetchpriority="high" aria-hidden="true"></h1>
       <div class="pv-count pv-intro" role="timer" aria-label="Time until hacking starts" data-starts="${esc(c.starts)}" data-ends="${esc(c.ends)}"></div>
       <div class="pv-hero-cta pv-intro">
         ${devfolioButtonHTML()}
@@ -235,24 +235,19 @@ const mono = name => (name.match(/\b\p{L}/gu) || ['?']).slice(0, 2).join('').toU
 const GEM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10l4 5-9 11L3 9z"/><path d="M3 9h18M9.5 4 8 9l4 11 4-11-1.5-5" opacity=".6"/></svg>';
 
 function partnersHTML(c) {
-  const names = ['Devfolio · Platform Sponsor', 'Sponsors Announcing Soon', 'Partner With PeakHacks', '300+ Builders', 'NIT Hamirpur']
+  const names = ['Devfolio · Ridge Sponsor', 'Sponsors Announcing Soon', 'Partner With PeakHacks', '300+ Builders', 'NIT Hamirpur']
     .map(name => `<span>${esc(name)}</span><i aria-hidden="true">✦</i>`).join('');
   return `
   <section class="pv-sec pv-partners" id="partners" data-sect="partners" data-in>
     <div class="pv-wrap pv-partners-grid">
       <div class="pv-partners-main">
         ${head(3, 'Sponsors', 'Powered by', 'The partners who keep the torches lit.')}
-        <article class="pv-card pv-devfolio-banner" data-r="up" data-tilt aria-label="Devfolio Platform Sponsor">
+        <article class="pv-card pv-devfolio-banner" data-r="up" data-tilt aria-label="Devfolio Ridge Sponsor">
           <div class="pv-devfolio-top">
             <span class="pv-devfolio-tier">
               <img class="pv-devfolio-emblem" src="assets/devfolio-icon.svg" alt="" width="20" height="22" decoding="async" aria-hidden="true">
-              <span>Platform Sponsor</span>
+              <span>Ridge Sponsor</span>
             </span>
-            <div class="pv-devfolio-socials" aria-label="Devfolio social links">
-              <a href="https://twitter.com/devfolio" target="_blank" rel="noopener" aria-label="Devfolio on X / Twitter">X</a>
-              <a href="https://www.linkedin.com/company/devfolio" target="_blank" rel="noopener" aria-label="Devfolio on LinkedIn">in</a>
-              <a href="https://www.instagram.com/devfolioco" target="_blank" rel="noopener" aria-label="Devfolio on Instagram">ig</a>
-            </div>
           </div>
           <a class="pv-devfolio-plate" href="https://devfolio.co" target="_blank" rel="noopener" aria-label="Visit Devfolio website">
             <img class="pv-devfolio-lockup" src="assets/devfolio-logo.svg" alt="DEVFOLIO LOGO" width="621" height="129" decoding="async">
@@ -765,6 +760,7 @@ function initDevfolioFallback(root) {
   const wraps = $$('.pv-devfolio-wrap', root);
   if (!wraps.length) return;
   const isLocal = location.hostname === 'localhost' || location.hostname.endsWith('.localhost');
+  if (isLocal) wraps.forEach(w => w.classList.add('is-devfolio-preview'));
   if (!isLocal && location.protocol !== 'https:') return;
 
   let hostAllowed = isLocal;

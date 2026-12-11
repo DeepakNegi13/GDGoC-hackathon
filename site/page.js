@@ -41,13 +41,19 @@ export function initPageView() {
   new ResizeObserver(() => { measure(); kick(); }).observe(root);
   document.fonts?.ready.then(() => dispatchEvent(new Event('resize')));
 
-  // The loading screen fades over the painted hero. Fonts and video may arrive
-  // later, including when the browser requires a gesture before playing video.
+  // Wait until hero artwork, eager page images, and fonts finish loading & decoding so
+  // the loading screen stays until everything reaches 100% cleanly.
   if (booting) {
-    document.documentElement.style.setProperty('--pct', '100');
-    document.documentElement.classList.remove('pv-loading');
-    document.body.classList.add('pv-ready');
-    setTimeout(() => document.body.classList.add('pv-done'), 400);
+    const setPct = p => document.documentElement.style.setProperty('--pct', String(p));
+    setPct(14);
+    waitForPageAssets(root, setPct).then(() => {
+      measure(); kick();
+      setTimeout(() => {
+        document.documentElement.classList.remove('pv-loading');
+        document.body.classList.add('pv-ready');
+        setTimeout(() => document.body.classList.add('pv-done'), 360);
+      }, 150);
+    });
   }
 
   if (reduced) return;
@@ -67,4 +73,36 @@ export function initPageView() {
     setTimeout(startRunner, delay);
   }, { rootMargin: '260px 0px' });
   root.querySelectorAll('[data-slot]').forEach(slot => nearStage.observe(slot));
+}
+
+// Wait for the active hero artwork, all eager page images, and fonts before hiding the loader.
+async function waitForPageAssets(root, onProgress) {
+  const heroSrc = `assets/hero-${matchMedia('(max-aspect-ratio: 4/5)').matches ? 'mobile' : 'bg'}.webp`;
+  const eagerImgs = [...root.querySelectorAll('img')].filter(img => img.loading !== 'lazy' && img.getAttribute('src'));
+  const total = eagerImgs.length + 2; // +1 hero CSS background, +1 web fonts
+  let done = 0;
+  const bump = () => {
+    done += 1;
+    onProgress(Math.min(98, Math.round(14 + (done / total) * 84)));
+  };
+
+  const waitImg = img => new Promise(resolve => {
+    const finish = () => { bump(); resolve(); };
+    const decodeAndFinish = () => (img.decode ? img.decode().catch(() => {}).finally(finish) : finish());
+    if (img.complete) return decodeAndFinish();
+    img.addEventListener('load', decodeAndFinish, { once: true });
+    img.addEventListener('error', finish, { once: true });
+  });
+
+  const bg = new Image();
+  const bgPromise = waitImg(bg);
+  bg.src = heroSrc;
+
+  const fontPromise = (document.fonts?.ready || Promise.resolve()).catch(() => {}).finally(bump);
+
+  await Promise.race([
+    Promise.all([bgPromise, fontPromise, ...eagerImgs.map(waitImg)]),
+    new Promise(resolve => setTimeout(resolve, 10000)),
+  ]);
+  onProgress(100);
 }

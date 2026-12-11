@@ -18,8 +18,12 @@ const { chromium } = await import('playwright').catch(() => {
   process.exit(1);
 });
 const remembered = () => { try { return readFileSync(new URL('./.serve-url', import.meta.url), 'utf8').trim(); } catch { return ''; } };
-const url = process.argv[2] || remembered();
-if (!url) { console.log('Nothing is being served. Run python3 tools/serve.py first, or pass the address.'); process.exit(1); }
+const rawUrl = process.argv[2] || remembered();
+if (!rawUrl) { console.log('Nothing is being served. Run python3 tools/serve.py first, or pass the address.'); process.exit(1); }
+const worldUrl = new URL(rawUrl);
+if (!worldUrl.searchParams.has('3d')) worldUrl.searchParams.set('3d', '');
+worldUrl.search = worldUrl.search.replace(/=(?=&|$)/g, '');
+const url = worldUrl.href;
 if (!(await fetch(url).catch(() => null))) { console.log(`Nothing answers at ${url}: start the site first (python3 tools/serve.py).`); process.exit(1); }
 const out = fileURLToPath(new URL('./.check/', import.meta.url));
 mkdirSync(out, { recursive: true });

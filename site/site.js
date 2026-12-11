@@ -61,7 +61,7 @@ document.addEventListener('click', e => {
   if (isPlain()) {
     body.classList.remove('hero-on');
     syncModeLinks();
-    if (new URLSearchParams(location.search).has('plain')) {
+    if (!new URLSearchParams(location.search).has('3d')) {
       $('#startupNotice')?.setAttribute('hidden', '');
     }
     const go = $('#hero .hero-go');
