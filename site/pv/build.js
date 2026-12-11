@@ -394,7 +394,7 @@ function questsHTML(c) {
               <p class="pv-quest-k">Track ${pad(i + 1)} <span>·</span> ${esc(t.tag)}</p>
               <h3>${esc(t.title)}</h3>
               <p class="pv-quest-d">${esc(t.text)}</p>
-              <a class="pv-quest-go" href="#contact" data-to="contact">Pick this track <b aria-hidden="true">→</b></a>
+              <a class="pv-quest-go" href="#contact" data-to="contact" data-track="${esc(t.title)}">Pick this track <b aria-hidden="true">→</b></a>
             </div>
           </div>
         </article>`).join('')}
