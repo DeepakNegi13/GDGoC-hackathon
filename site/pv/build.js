@@ -248,11 +248,6 @@ function partnersHTML(c) {
               <img class="pv-devfolio-emblem" src="assets/devfolio-icon.svg" alt="" width="20" height="22" decoding="async" aria-hidden="true">
               <span>Ridge Sponsor</span>
             </span>
-            <div class="pv-devfolio-socials" aria-label="Devfolio social links">
-              <a href="https://twitter.com/devfolio" target="_blank" rel="noopener" aria-label="Devfolio on X / Twitter">X</a>
-              <a href="https://www.linkedin.com/company/devfolio" target="_blank" rel="noopener" aria-label="Devfolio on LinkedIn">in</a>
-              <a href="https://www.instagram.com/devfolioco" target="_blank" rel="noopener" aria-label="Devfolio on Instagram">ig</a>
-            </div>
           </div>
           <a class="pv-devfolio-plate" href="https://devfolio.co" target="_blank" rel="noopener" aria-label="Visit Devfolio website">
             <img class="pv-devfolio-lockup" src="assets/devfolio-logo.svg" alt="DEVFOLIO LOGO" width="621" height="129" decoding="async">

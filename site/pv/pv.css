@@ -1774,35 +1774,6 @@ body.pv-on [data-split].in .pv-ch {
   display: block;
 }
 
-.pv-devfolio-socials {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.pv-devfolio-socials a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 30px;
-  height: 28px;
-  padding: 0 8px;
-  border-radius: 7px;
-  background: rgba(255, 255, 255, .05);
-  border: 1px solid rgba(147, 197, 253, .22);
-  color: #cbd5e1;
-  text-decoration: none;
-  font: 600 11px/1 var(--f-label);
-  letter-spacing: .04em;
-  transition: background .2s, border-color .2s, color .2s;
-}
-
-.pv-devfolio-socials a:hover {
-  background: rgba(55, 112, 255, .2);
-  border-color: rgba(55, 112, 255, .6);
-  color: #fff;
-}
-
 .pv-devfolio-plate {
   display: flex;
   align-items: center;
