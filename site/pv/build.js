@@ -364,13 +364,13 @@ function awardsHTML(c) {
         ${slot('trophy', 'fly', 'front', 'data-travel="fly" data-sticky data-move="orbit" data-scale="0.78"')}
         ${card(p1, 'p1', '1st place')}${card(p2, 'p2', '2nd place')}${card(p3, 'p3', '3rd place')}
       </div>
-      <p class="pv-awards-hint" aria-hidden="true">Scroll for Loot Chest &amp; Bounty Crafter ↓</p>
+      <p class="pv-awards-hint" aria-hidden="true">Scroll for Swag &amp; Special Prizes ↓</p>
     </div></div>
 
     <div class="pv-wrap pv-awards-below">
       <div class="pv-card pv-loot-zone" data-r="up">
         <div class="pv-chest-stage">
-          <button type="button" class="pv-chest-btn" aria-expanded="false" aria-controls="pvChestPanel" aria-label="Open PeakHacks loot chest">
+          <button type="button" class="pv-chest-btn" aria-expanded="false" aria-controls="pvChestPanel" aria-label="Toggle PeakHacks loot chest">
             <span class="pv-chest-aura" aria-hidden="true"></span>
             <span class="pv-chest-sparks" aria-hidden="true"></span>
             <span class="pv-chest" aria-hidden="true">
@@ -378,17 +378,11 @@ function awardsHTML(c) {
               <span class="pv-chest-box"><span class="pv-chest-latch"></span></span>
             </span>
           </button>
-          <div class="pv-chest-actions">
-            <button type="button" class="pv-btn pv-btn-fire pv-btn-sm pv-chest-trigger"><span>Open Loot Chest</span><b aria-hidden="true">✦</b></button>
-            <button type="button" class="pv-btn pv-btn-ghost pv-btn-sm pv-loot-roll"><span>Roll Item</span><b aria-hidden="true">⟳</b></button>
-          </div>
-          <p class="pv-chest-tip">Click chest or press 1–6 to inspect items</p>
         </div>
 
         <div class="pv-chest-inspector" id="pvChestPanel">
           <p class="pv-kicker"><span>✦</span><i></i><b>All Hackers Receive</b></p>
           <h3>${esc(c.swag.title || 'Swag for All Hackers')}</h3>
-          <p class="pv-chest-desc">${esc(c.swag.text)}</p>
           <div class="pv-hotbar" role="tablist" aria-label="Hacker loot inventory">
             ${LOOT_ITEMS.map((item, idx) => `
             <button type="button" class="pv-slot-btn ${idx === 0 ? 'is-active' : ''}" role="tab" aria-selected="${idx === 0}" data-loot-idx="${idx}" data-name="${esc(item.name)}" data-rarity="${esc(item.rarity)}" data-tone="${esc(item.tone)}" data-stat="${esc(item.stat)}" data-desc="${esc(item.desc)}">
@@ -408,39 +402,11 @@ function awardsHTML(c) {
         </div>
       </div>
 
-      <div class="pv-bounty-section" data-r="up">
-        <div class="pv-card pv-bounty-bar">
-          <div class="pv-bounty-pick">
-            <p class="pv-kicker"><span>⚒</span><i></i><b>Bounty Crafter</b></p>
-            <h3>Stack your target prize loadout</h3>
-            <p class="pv-bounty-sub">Pick a podium finish and click any track bounties below to craft your potential haul.</p>
-            <div class="pv-tier-picker" role="group" aria-label="Select target podium placement">
-              <button type="button" class="pv-tier-chip is-active" data-base-val="0" data-base-lbl="Participant">Participant (₹0)</button>
-              ${p3 ? `<button type="button" class="pv-tier-chip" data-base-val="${p3.value}" data-base-lbl="3rd Place">3rd (${esc(p3.amount)})</button>` : ''}
-              ${p2 ? `<button type="button" class="pv-tier-chip" data-base-val="${p2.value}" data-base-lbl="2nd Place">2nd (${esc(p2.amount)})</button>` : ''}
-              ${p1 ? `<button type="button" class="pv-tier-chip" data-base-val="${p1.value}" data-base-lbl="1st Place">1st (${esc(p1.amount)})</button>` : ''}
-            </div>
-          </div>
-          <div class="pv-bounty-readout">
-            <span class="pv-bounty-k">Crafted Potential Haul</span>
-            <p class="pv-bounty-total" aria-live="polite">₹0 <span>+ Swag Pack</span></p>
-            <div class="pv-bounty-chips"><span class="pv-bounty-chip is-swag">Swag Loadout Included</span></div>
-            <a class="pv-btn pv-btn-fire pv-btn-sm" href="#contact" data-to="contact"><span>Lock in &amp; Register</span><b aria-hidden="true">→</b></a>
-          </div>
-        </div>
-
-        <div class="pv-bounty-controls">
-          <div class="pv-bounty-filters" role="group" aria-label="Filter special bounties">
-            <button type="button" class="pv-filter-btn is-active" data-filter="all">All Bounties (${specials.length})</button>
-            <button type="button" class="pv-filter-btn" data-filter="team">Team Awards</button>
-            <button type="button" class="pv-filter-btn" data-filter="build">Hardware &amp; Campus</button>
-          </div>
-          <button type="button" class="pv-bounty-reset" hidden>Reset stacked bounties</button>
-        </div>
-
+      <div class="pv-specials-wrap" data-r="up">
+        <p class="pv-kicker pv-specials-kicker"><span>✦</span><i></i><b>Special Awards</b></p>
         <div class="pv-specials" data-stagger>
           ${specials.map((p, idx) => `
-          <button type="button" class="pv-card pv-special" data-r="up" data-tilt data-cat="${esc(p.category)}" data-bounty-val="${p.value}" data-bounty-name="${esc(p.title)}" aria-pressed="false" style="--i:${idx}">
+          <article class="pv-card pv-special" data-r="up" data-tilt data-cat="${esc(p.category)}" style="--i:${idx}">
             <div class="pv-special-head">
               <span class="pv-special-ore">${ORE_ICON[p.ore] || ORE_ICON.emerald}</span>
               <span class="pv-special-rarity">${esc(p.rarity)}</span>
@@ -448,8 +414,7 @@ function awardsHTML(c) {
             </div>
             <h3>${esc(p.title)}</h3>
             <p class="pv-special-desc">${esc(p.text)}</p>
-            <span class="pv-special-toggle"><i>+</i> Stack into loadout</span>
-          </button>`).join('')}
+          </article>`).join('')}
         </div>
       </div>
     </div>

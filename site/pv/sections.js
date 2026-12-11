@@ -185,7 +185,7 @@ function timeline(root) {
   });
 }
 
-// ---------- Prizes: scroll-unlocked podium, XP bar, Loot Chest & Bounty Crafter ----------
+// ---------- Prizes: scroll-unlocked podium, XP bar & Loot Chest ----------
 function awards(root) {
   const sec = $('.pv-awards', root);
   if (!sec) return;
@@ -246,10 +246,7 @@ function awards(root) {
       if (!AC) return;
       if (!audioCtx) audioCtx = new AC();
       if (audioCtx.state === 'suspended') audioCtx.resume();
-      const notes =
-        kind === 'open' ? [523.25, 659.25, 783.99, 1046.5] :
-        kind === 'roll' ? [440, 587.33, 880] :
-        kind === 'stack' ? [659.25, 880] : [587.33];
+      const notes = kind === 'open' ? [523.25, 659.25, 783.99, 1046.5] : [587.33];
       const now = audioCtx.currentTime;
       notes.forEach((freq, i) => {
         const osc = audioCtx.createOscillator();
@@ -266,15 +263,13 @@ function awards(root) {
     } catch {}
   };
 
-  // Loot chest: scroll wiggle + click to open + hotbar slot inspector.
+  // Loot chest: scroll wiggle + auto-open on view + click to toggle + hotbar slot inspector.
   const lootZone = $('.pv-loot-zone', sec);
   if (lootZone) {
     track(lootZone, p => {
       lootZone.style.setProperty('--chest-p', p.toFixed(3));
     });
     const chestBtn = $('.pv-chest-btn', lootZone);
-    const chestTrig = $('.pv-chest-trigger', lootZone);
-    const rollBtn = $('.pv-loot-roll', lootZone);
     const sparksBox = $('.pv-chest-sparks', lootZone);
     const slotBtns = $$('.pv-slot-btn', lootZone);
     const tipBox = $('.pv-mc-tooltip', lootZone);
@@ -282,7 +277,7 @@ function awards(root) {
     const tipRarity = $('.pv-mc-tip-rarity', lootZone);
     const tipStat = $('.pv-mc-tip-stat', lootZone);
     const tipDesc = $('.pv-mc-tip-desc', lootZone);
-    let activeIdx = 0;
+    let userToggled = false;
 
     const burstSparks = () => {
       if (reduced || !sparksBox) return;
@@ -303,15 +298,19 @@ function awards(root) {
     const setChestOpen = open => {
       lootZone.classList.toggle('is-open', open);
       chestBtn?.setAttribute('aria-expanded', String(open));
-      const lbl = chestTrig?.querySelector('span');
-      if (lbl) setText(lbl, open ? 'Close Chest' : 'Open Loot Chest');
       if (open) burstSparks();
     };
+
+    const autoIo = new IntersectionObserver(entries => {
+      if (!entries[0]?.isIntersecting) return;
+      autoIo.disconnect();
+      if (!userToggled && !lootZone.classList.contains('is-open')) setChestOpen(true);
+    }, { threshold: 0.35 });
+    autoIo.observe(lootZone);
 
     const selectSlot = (idx, { sound = true } = {}) => {
       const btn = slotBtns[idx];
       if (!btn) return;
-      activeIdx = idx;
       slotBtns.forEach((b, i) => {
         const on = i === idx;
         b.classList.toggle('is-active', on);
@@ -332,22 +331,15 @@ function awards(root) {
     };
 
     const toggleChest = () => {
+      userToggled = true;
       const next = !lootZone.classList.contains('is-open');
       setChestOpen(next);
       playChime(next ? 'open' : 'slot');
     };
 
     chestBtn?.addEventListener('click', toggleChest);
-    chestTrig?.addEventListener('click', toggleChest);
-    rollBtn?.addEventListener('click', () => {
-      if (!slotBtns.length) return;
-      const next = (activeIdx + 1 + ((Math.random() * Math.max(1, slotBtns.length - 1)) | 0)) % slotBtns.length;
-      setChestOpen(true);
-      selectSlot(next, { sound: false });
-      playChime('roll');
-    });
     slotBtns.forEach((b, i) => {
-      b.addEventListener('click', () => selectSlot(i));
+      b.addEventListener('click', () => { userToggled = true; selectSlot(i); });
       b.addEventListener('keydown', e => {
         if (e.key === 'ArrowRight') { e.preventDefault(); const n = (i + 1) % slotBtns.length; slotBtns[n].focus(); selectSlot(n); }
         else if (e.key === 'ArrowLeft') { e.preventDefault(); const n = (i - 1 + slotBtns.length) % slotBtns.length; slotBtns[n].focus(); selectSlot(n); }
@@ -356,88 +348,8 @@ function awards(root) {
     lootZone.addEventListener('keydown', e => {
       if (e.key >= '1' && e.key <= '6') {
         const idx = Number(e.key) - 1;
-        if (slotBtns[idx]) { e.preventDefault(); slotBtns[idx].focus(); selectSlot(idx); }
+        if (slotBtns[idx]) { e.preventDefault(); userToggled = true; slotBtns[idx].focus(); selectSlot(idx); }
       }
-    });
-  }
-
-  // Bounty Crafter & Special Track Filters.
-  const bountySec = $('.pv-bounty-section', sec);
-  if (bountySec) {
-    const tierChips = $$('.pv-tier-chip', bountySec);
-    const specials = $$('.pv-special', bountySec);
-    const filterBtns = $$('.pv-filter-btn', bountySec);
-    const resetBtn = $('.pv-bounty-reset', bountySec);
-    const totalEl = $('.pv-bounty-total', bountySec);
-    const chipsBox = $('.pv-bounty-chips', bountySec);
-    let baseVal = 0, baseLbl = 'Participant';
-    const picked = new Set();
-
-    const renderLoadout = () => {
-      let sum = baseVal;
-      for (const el of picked) sum += Number(el.dataset.bountyVal) || 0;
-      if (totalEl) {
-        totalEl.innerHTML = `₹${sum.toLocaleString('en-IN')} <span>+ Swag Pack</span>`;
-        totalEl.classList.remove('is-bump');
-        void totalEl.offsetWidth;
-        totalEl.classList.add('is-bump');
-      }
-      if (chipsBox) {
-        const items = [];
-        if (baseVal > 0) items.push(`<span class="pv-bounty-chip is-tier">${baseLbl}</span>`);
-        for (const el of picked) items.push(`<span class="pv-bounty-chip">${el.dataset.bountyName}</span>`);
-        items.push('<span class="pv-bounty-chip is-swag">Swag Loadout Included</span>');
-        chipsBox.innerHTML = items.join('');
-      }
-      if (resetBtn) resetBtn.hidden = picked.size === 0 && baseVal === 0;
-    };
-
-    tierChips.forEach(btn => {
-      btn.addEventListener('click', () => {
-        tierChips.forEach(b => b.classList.remove('is-active'));
-        btn.classList.add('is-active');
-        baseVal = Number(btn.dataset.baseVal) || 0;
-        baseLbl = btn.dataset.baseLbl || 'Participant';
-        renderLoadout();
-        playChime('stack');
-      });
-    });
-
-    specials.forEach(card => {
-      card.addEventListener('click', () => {
-        const on = !picked.has(card);
-        if (on) picked.add(card); else picked.delete(card);
-        card.classList.toggle('is-picked', on);
-        card.setAttribute('aria-pressed', String(on));
-        const tg = card.querySelector('.pv-special-toggle');
-        if (tg) tg.innerHTML = on ? '<i>✓</i> Stacked in loadout' : '<i>+</i> Stack into loadout';
-        renderLoadout();
-        playChime(on ? 'stack' : 'slot');
-      });
-    });
-
-    filterBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        const f = btn.dataset.filter || 'all';
-        filterBtns.forEach(b => b.classList.toggle('is-active', b === btn));
-        specials.forEach(card => {
-          card.hidden = f !== 'all' && card.dataset.cat !== f;
-        });
-      });
-    });
-
-    resetBtn?.addEventListener('click', () => {
-      picked.clear();
-      specials.forEach(card => {
-        card.classList.remove('is-picked');
-        card.setAttribute('aria-pressed', 'false');
-        const tg = card.querySelector('.pv-special-toggle');
-        if (tg) tg.innerHTML = '<i>+</i> Stack into loadout';
-      });
-      tierChips.forEach((b, i) => b.classList.toggle('is-active', i === 0));
-      baseVal = 0; baseLbl = 'Participant';
-      renderLoadout();
-      playChime('slot');
     });
   }
 }
