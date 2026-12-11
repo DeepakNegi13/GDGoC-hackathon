@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 
 const url = new URL(process.argv[2]);
-url.searchParams.set('plain', '');
+url.searchParams.delete('3d');
+url.searchParams.delete('plain');
 const gpu = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
 let browser;
 try { browser = await chromium.launch({ channel: 'chrome', args: gpu }); }
@@ -23,6 +24,7 @@ try {
     try {
       await page.goto(url.href, { waitUntil: 'domcontentloaded' });
       await page.waitForSelector('body.pv-done .pv-hero.is-ready');
+      assert.equal(new URL(page.url()).searchParams.has('plain'), false);
       await page.locator('.pv-bar .pv-btn[data-to=contact]').click();
     } finally {
       releaseVideo();

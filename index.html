@@ -28,16 +28,16 @@
       rel="stylesheet">
   </noscript>
   <script>
-    // The single-page site (page view) is the landing page on every device; the
-    // 3D world opens with ?3d ("Explore our world"). Automated checks keep 3D.
+    // The single-page site (page view) is the default landing page at "/" with no ?plain query param;
+    // the 3D world opens with ?3d ("Explore our world").
     (function () {
       const params = new URLSearchParams(location.search);
-      if (!params.has('3d') && !params.has('plain') && !navigator.webdriver) {
-        params.set('plain', '');
-        const search = params.toString().replace(/=(?=&|$)/g, '');
-        history.replaceState(history.state, '', location.pathname + '?' + search + location.hash);
-      }
       if (params.has('plain')) {
+        params.delete('plain');
+        const search = params.toString().replace(/=(?=&|$)/g, '');
+        history.replaceState(history.state, '', location.pathname + (search ? '?' + search : '') + location.hash);
+      }
+      if (!params.has('3d')) {
         document.documentElement.classList.add('pv-boot');
         // The hero poster & title artwork first; page-view modules follow the import map below.
         const poster = Object.assign(document.createElement('link'), { rel: 'preload', as: 'image', href: `assets/hero-${matchMedia('(max-aspect-ratio: 4/5)').matches ? 'mobile' : 'bg'}.png` });
@@ -710,7 +710,7 @@
           height="28"><span>PeakHacks</span></a>
       <nav class="site-nav" id="siteNav" aria-label="Sections"></nav>
       <div class="site-actions">
-        <a class="site-mode" href="?plain" data-mode>Page view</a>
+        <a class="site-mode" href="./" data-mode>Page view</a>
         <a class="site-cta" href="#register" data-go="register">Register</a>
         <button class="site-menu" type="button" aria-label="Menu" aria-expanded="false"
           aria-controls="siteNav">☰</button>
@@ -967,7 +967,7 @@
               <div style="width:112px; display:flex; align-items:center; justify-content:center; padding:10px 12px; background:#1b2432; border:1px solid rgba(147,197,253,.22); border-radius:8px; flex:none;"><img src="assets/devfolio-logo.svg" alt="DEVFOLIO LOGO" width="96" height="20" style="width:96px; height:auto; display:block;"></div>
               <div>
                 <h3>Devfolio</h3>
-                <p>Platform Sponsor — Official Applications, Judging &amp; Devfolio Ecosystem</p>
+                <p>Ridge Sponsor — Official Applications, Judging &amp; Devfolio Ecosystem</p>
               </div>
               <a class="mc-button get" href="https://peakhacks-2027.devfolio.co/" target="_blank" rel="noopener">Apply ↗</a>
             </div>
@@ -1230,7 +1230,7 @@
 
       <footer class="pv-foot">
         <p><strong>PeakHacks</strong> · Organised by Google Developer Groups on Campus, NIT Hamirpur</p>
-        <p><a href="?" data-mode data-keep-text>Open the 3D island</a><a href="#register">Register</a><a
+        <p><a href="?3d" data-mode data-keep-text>Open the 3D island</a><a href="#register">Register</a><a
             href="#mailbox">Contact</a></p>
       </footer>
     </section>
@@ -1327,8 +1327,8 @@
     })();
   </script>
   <script type="module" src="site/pv/start.js" async></script>
-  <!-- The 3D engine and its website layer load only for the 3D world, in the same order as before.
-     The page view (?plain) runs from site/pv/start.js alone, so phones skip about 60 engine files. -->
+  <!-- The 3D engine and its website layer load only for ?3d.
+     The default 2D page view runs from site/pv/start.js alone, so phones skip about 60 engine files. -->
   <script type="module">
     if (!document.documentElement.classList.contains('pv-boot')) {
       try { await import('./engine/main.js'); } catch (err) { console.error('3D engine failed to load:', err); }

@@ -235,18 +235,18 @@ const mono = name => (name.match(/\b\p{L}/gu) || ['?']).slice(0, 2).join('').toU
 const GEM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10l4 5-9 11L3 9z"/><path d="M3 9h18M9.5 4 8 9l4 11 4-11-1.5-5" opacity=".6"/></svg>';
 
 function partnersHTML(c) {
-  const names = ['Devfolio · Platform Sponsor', 'Sponsors Announcing Soon', 'Partner With PeakHacks', '300+ Builders', 'NIT Hamirpur']
+  const names = ['Devfolio · Ridge Sponsor', 'Sponsors Announcing Soon', 'Partner With PeakHacks', '300+ Builders', 'NIT Hamirpur']
     .map(name => `<span>${esc(name)}</span><i aria-hidden="true">✦</i>`).join('');
   return `
   <section class="pv-sec pv-partners" id="partners" data-sect="partners" data-in>
     <div class="pv-wrap pv-partners-grid">
       <div class="pv-partners-main">
         ${head(3, 'Sponsors', 'Powered by', 'The partners who keep the torches lit.')}
-        <article class="pv-card pv-devfolio-banner" data-r="up" data-tilt aria-label="Devfolio Platform Sponsor">
+        <article class="pv-card pv-devfolio-banner" data-r="up" data-tilt aria-label="Devfolio Ridge Sponsor">
           <div class="pv-devfolio-top">
             <span class="pv-devfolio-tier">
               <img class="pv-devfolio-emblem" src="assets/devfolio-icon.svg" alt="" width="20" height="22" decoding="async" aria-hidden="true">
-              <span>Platform Sponsor</span>
+              <span>Ridge Sponsor</span>
             </span>
             <div class="pv-devfolio-socials" aria-label="Devfolio social links">
               <a href="https://twitter.com/devfolio" target="_blank" rel="noopener" aria-label="Devfolio on X / Twitter">X</a>

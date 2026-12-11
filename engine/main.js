@@ -99,13 +99,13 @@ function plain(error = null) {
 }
 
 $('#retry3D')?.addEventListener('click', () => {
-  const url = new URL(location.href); url.searchParams.delete('plain');
-  location.replace(url.href);
+  const url = new URL(location.href); url.searchParams.delete('plain'); url.searchParams.set('3d', '');
+  location.replace(url.pathname + url.search.replace(/=(?=&|$)/g, '') + url.hash);
 });
 
 // Let the actual renderer test graphics support. The previous preflight
 // allocated a second, unused WebGL context on every page opening.
-if (new URLSearchParams(location.search).has('plain')) plain();
+if (!new URLSearchParams(location.search).has('3d')) plain();
 else boot().catch(err => {
   bootFailed = true;
   console.error('3D startup failed:', bootPhase, err);
