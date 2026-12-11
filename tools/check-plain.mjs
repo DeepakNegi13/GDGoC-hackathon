@@ -5,7 +5,10 @@ import { chromium } from 'playwright';
 
 const url = new URL(process.argv[2]);
 url.searchParams.set('plain', '');
-const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const gpu = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
+let browser;
+try { browser = await chromium.launch({ channel: 'chrome', args: gpu }); }
+catch { browser = await chromium.launch({ args: gpu }); }
 try {
   for (const width of [1280, 390]) {
     const page = await browser.newPage({ viewport: { width, height: 800 }, isMobile: width < 500, hasTouch: width < 500 });
@@ -20,7 +23,7 @@ try {
     try {
       await page.goto(url.href, { waitUntil: 'domcontentloaded' });
       await page.waitForSelector('body.pv-done .pv-hero.is-ready');
-      await page.locator('.pv-hero [data-to=contact]').click();
+      await page.locator('.pv-bar .pv-btn[data-to=contact]').click();
     } finally {
       releaseVideo();
     }

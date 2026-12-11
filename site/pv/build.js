@@ -104,6 +104,18 @@ const head = (n, label, title, sub = '', cls = '') => `
 const slot = (name, pose, face = 'front', extra = '') =>
   `<div class="pv-slot pv-slot-${name}" data-slot="${name}" data-pose="${pose}" data-face="${face}" ${extra} aria-hidden="true"><i class="pv-slot-glow"></i></div>`;
 
+const DEVFOLIO_PORTAL_URL = 'https://peakhacks-2027.devfolio.co/';
+const DEVFOLIO_MARK_WHITE = '<svg viewBox="0 0 115.46 123.46" fill="#fff" width="18" height="19" aria-hidden="true"><path d="M115.46 68a55.43 55.43 0 0 1-50.85 55.11S28.12 124 16 123a12.6 12.6 0 0 1-10.09-7.5 15.85 15.85 0 0 0 5.36 1.5c4 .34 10.72.51 20.13.51 13.82 0 28.84-.38 29-.38h.26a60.14 60.14 0 0 0 54.72-52.47c.05 1.05.08 2.18.08 3.34z"/><path d="M110.93 55.87A55.43 55.43 0 0 1 60.08 111s-36.48.92-48.58-.12C5 110.29.15 104.22 0 97.52l.2-83.84C.38 7 5.26.94 11.76.41c12.11-1 48.59.12 48.59.12a55.41 55.41 0 0 1 50.58 55.34z"/></svg>';
+
+function devfolioButtonHTML() {
+  return `
+        <div class="pv-devfolio-wrap">
+          <div class="apply-button" data-hackathon-slug="peakhacks-2027" data-button-theme="light" style="height: 44px; width: 312px">
+            <a class="pv-btn pv-btn-fire pv-devfolio-fallback" href="${DEVFOLIO_PORTAL_URL}" target="_blank" rel="noopener"><span>Apply with Devfolio</span><b aria-hidden="true">↗</b></a>
+          </div>
+        </div>`;
+}
+
 function heroHTML(c) {
   const cubeIcon = '<svg class="pv-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8 20 7.4v9.2L12 21.2 4 16.6V7.4z"/><path d="m4 7.4 8 4.6 8-4.6M12 12v9.2"/></svg>';
   return `
@@ -117,7 +129,7 @@ function heroHTML(c) {
       <h1 class="pv-wordmark pv-intro" id="pvTitle"><span class="sr">PeakHacks</span><img class="pv-wordmark-img" src="assets/hero-title.png" alt="" width="2172" height="724" decoding="async" fetchpriority="high" aria-hidden="true"></h1>
       <div class="pv-count pv-intro" role="timer" aria-label="Time until hacking starts" data-starts="${esc(c.starts)}" data-ends="${esc(c.ends)}"></div>
       <div class="pv-hero-cta pv-intro">
-        <a class="pv-btn pv-btn-fire" href="#contact" data-to="contact"><span>Register now</span><b aria-hidden="true">→</b></a>
+        ${devfolioButtonHTML()}
         <a class="pv-btn pv-btn-ghost" href="${esc(threeDHref())}" data-3d><span>Explore our world</span>${cubeIcon}</a>
       </div>
     </div>
@@ -224,15 +236,42 @@ const mono = name => (name.match(/\b\p{L}/gu) || ['?']).slice(0, 2).join('').toU
 const GEM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10l4 5-9 11L3 9z"/><path d="M3 9h18M9.5 4 8 9l4 11 4-11-1.5-5" opacity=".6"/></svg>';
 
 function partnersHTML(c) {
-  const names = ['Sponsors Announcing Soon', 'Partner With PeakHacks', '300+ Builders', 'NIT Hamirpur']
+  const names = ['Devfolio · Platform Sponsor', 'Sponsors Announcing Soon', 'Partner With PeakHacks', '300+ Builders', 'NIT Hamirpur']
     .map(name => `<span>${esc(name)}</span><i aria-hidden="true">✦</i>`).join('');
   return `
   <section class="pv-sec pv-partners" id="partners" data-sect="partners" data-in>
     <div class="pv-wrap pv-partners-grid">
       <div class="pv-partners-main">
         ${head(3, 'Sponsors', 'Powered by', 'The partners who keep the torches lit.')}
+        <article class="pv-card pv-devfolio-banner" data-r="up" data-tilt aria-label="Devfolio Platform Sponsor">
+          <div class="pv-devfolio-top">
+            <span class="pv-devfolio-tier">
+              <img class="pv-devfolio-emblem" src="assets/devfolio-icon.svg" alt="" width="20" height="22" decoding="async" aria-hidden="true">
+              <span>Platform Sponsor</span>
+            </span>
+            <div class="pv-devfolio-socials" aria-label="Devfolio social links">
+              <a href="https://twitter.com/devfolio" target="_blank" rel="noopener" aria-label="Devfolio on X / Twitter">X</a>
+              <a href="https://www.linkedin.com/company/devfolio" target="_blank" rel="noopener" aria-label="Devfolio on LinkedIn">in</a>
+              <a href="https://www.instagram.com/devfolioco" target="_blank" rel="noopener" aria-label="Devfolio on Instagram">ig</a>
+            </div>
+          </div>
+          <a class="pv-devfolio-plate" href="https://devfolio.co" target="_blank" rel="noopener" aria-label="Visit Devfolio website">
+            <img class="pv-devfolio-lockup" src="assets/devfolio-logo.svg" alt="DEVFOLIO LOGO" width="621" height="129" decoding="async">
+          </a>
+          <p class="pv-devfolio-copy">
+            At the forefront of the hacker movement — helping organizers host community hackathons and enabling a thriving developer ecosystem.
+          </p>
+          <div class="pv-devfolio-actions">
+            <a class="pv-devfolio-link pv-devfolio-link-primary" href="https://peakhacks-2027.devfolio.co/" target="_blank" rel="noopener">
+              <span>Apply via Devfolio</span><span aria-hidden="true">↗</span>
+            </a>
+            <a class="pv-devfolio-link" href="https://devfolio.co" target="_blank" rel="noopener">
+              <span>devfolio.co</span><span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </article>
         <div class="pv-card pv-partners-hall" data-r="up" data-tilt>
-          <div class="pv-hall-badge"><i class="pv-dot"></i><span>REVEALING SOON</span></div>
+          <div class="pv-hall-badge"><i class="pv-dot"></i><span>MORE SPONSORS REVEALING SOON</span></div>
           <h3>Sponsor Lineup Revealing Soon</h3>
           <p class="pv-hall-desc">
             We are teaming up with premier developer tooling, cloud platforms, and tech organizations to power PeakHacks 2027. Full partner announcements will be unveiled before hacking begins.
@@ -616,7 +655,7 @@ function voidHTML() {
         <p class="pv-kicker"><span>∞</span><i></i>The way in</p>
         <h2 class="pv-h">See you inside PeakHacks</h2>
         <div class="pv-hero-cta">
-          <a class="pv-btn pv-btn-fire" href="#contact" data-to="contact"><span>Register now</span><b aria-hidden="true">→</b></a>
+          ${devfolioButtonHTML()}
           <a class="pv-btn pv-btn-ghost" href="${esc(threeDHref())}" data-3d><span>Explore our world</span><b aria-hidden="true">◈</b></a>
         </div>
       </div>
@@ -679,7 +718,11 @@ export function build({ mail = '' } = {}) {
 
   // Move the live forms and FAQ items in: they keep their behaviour and ids.
   const form = $('#register form.signup');
-  if (form) $('#pvPanelReg', root).append(form);
+  if (form) {
+    const submitBtn = form.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.innerHTML = `${DEVFOLIO_MARK_WHITE}<span>Apply with Devfolio</span>`;
+    $('#pvPanelReg', root).append(form);
+  }
   const faq = $('.pv-faq', root);
   for (const d of $$('#faq details')) faq.append(d);
   messageForm($('#pvPanelMsg', root), mail);

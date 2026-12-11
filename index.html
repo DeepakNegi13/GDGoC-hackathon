@@ -964,6 +964,16 @@
         <ul class="store">
           <li>
             <div class="listing">
+              <div style="width:112px; display:flex; align-items:center; justify-content:center; padding:10px 12px; background:#1b2432; border:1px solid rgba(147,197,253,.22); border-radius:8px; flex:none;"><img src="assets/devfolio-logo.svg" alt="DEVFOLIO LOGO" width="96" height="20" style="width:96px; height:auto; display:block;"></div>
+              <div>
+                <h3>Devfolio</h3>
+                <p>Platform Sponsor — Official Applications, Judging &amp; Devfolio Ecosystem</p>
+              </div>
+              <a class="mc-button get" href="https://peakhacks-2027.devfolio.co/" target="_blank" rel="noopener">Apply ↗</a>
+            </div>
+          </li>
+          <li>
+            <div class="listing">
               <div style="font-size:28px; width:64px; text-align:center;">⚔️</div>
               <div>
                 <h3>Title Partner</h3>
@@ -1323,6 +1333,15 @@
     if (!document.documentElement.classList.contains('pv-boot')) {
       try { await import('./engine/main.js'); } catch (err) { console.error('3D engine failed to load:', err); }
       await import('./site/site.js');
+    }
+  </script>
+  <script>
+    if (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname.endsWith('.localhost')) {
+      const s = document.createElement('script');
+      s.defer = true;
+      s.async = true;
+      s.src = 'https://apply.devfolio.co/v2/sdk.js';
+      document.body.appendChild(s);
     }
   </script>
 </body>
