@@ -28,8 +28,8 @@ function measure() {
   }
 }
 
-export function track(el, cb, { margin = 1 } = {}) {
-  const t = { el, cb, top: 0, h: 1, p: 0, raw: 0, margin, init: false };
+export function track(el, cb, { margin = 1, viewport = false } = {}) {
+  const t = { el, cb, top: 0, h: 1, p: 0, raw: 0, margin, viewport, init: false };
   tracks.push(t);
   const r = el.getBoundingClientRect();
   t.top = r.top + scrollY; t.h = r.height;
@@ -90,8 +90,9 @@ function tick(now) {
   const k = reduced ? 1 : 1 - Math.exp(-dt * 9);
   let busy = Math.abs(state.vy) > 2;
   for (const t of tracks) {
-    const span = Math.max(1, t.h - state.vh);
-    const raw = (y - t.top) / span;
+    const raw = t.viewport
+      ? (y + state.vh - t.top) / Math.max(1, state.vh + t.h)
+      : (y - t.top) / Math.max(1, t.h - state.vh);
     const near = y + state.vh * (1 + t.margin) > t.top && y - state.vh * t.margin < t.top + t.h;
     if (!near && t.init) continue;
     t.raw = Math.min(1, Math.max(0, raw));
