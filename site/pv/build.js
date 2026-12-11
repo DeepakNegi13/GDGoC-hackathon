@@ -501,30 +501,204 @@ const LINE = {
 };
 const line = (k, w = 1.7) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LINE[k] || LINE.flag}</svg>`;
 
+const VILLAGE_KIND = {
+  shield: 'fortress',
+  branch: 'smith',
+  seed: 'square',
+  flag: 'board',
+  terminal: 'dungeon',
+};
+
+const VILLAGE_PROP = {
+  fortress: `
+    <svg class="pv-bldg-svg" viewBox="0 0 120 48" shape-rendering="crispEdges" aria-hidden="true">
+      <!-- Left & Right Crenellated Towers -->
+      <rect x="4" y="6" width="8" height="6" fill="#525752"/><rect x="16" y="6" width="8" height="6" fill="#525752"/>
+      <rect x="4" y="12" width="22" height="36" fill="#434743"/><rect x="4" y="12" width="22" height="2" fill="#6b706a"/>
+      <rect x="6" y="18" width="4" height="4" fill="#4f6b40"/><rect x="18" y="30" width="6" height="4" fill="#4f6b40"/>
+      <rect x="12" y="18" width="3" height="8" fill="#161412"/>
+      <rect x="96" y="6" width="8" height="6" fill="#525752"/><rect x="108" y="6" width="8" height="6" fill="#525752"/>
+      <rect x="94" y="12" width="22" height="36" fill="#434743"/><rect x="94" y="12" width="22" height="2" fill="#6b706a"/>
+      <rect x="108" y="20" width="4" height="4" fill="#4f6b40"/><rect x="96" y="34" width="6" height="4" fill="#4f6b40"/>
+      <rect x="105" y="18" width="3" height="8" fill="#161412"/>
+      <!-- Hanging Heraldic Banners -->
+      <g class="pv-bldg-banner">
+        <rect x="10" y="29" width="8" height="14" fill="#7d281f"/><rect x="12" y="31" width="4" height="8" fill="#c79b4b"/><rect x="10" y="43" width="3" height="2" fill="#541913"/><rect x="15" y="43" width="3" height="2" fill="#541913"/>
+        <rect x="102" y="29" width="8" height="14" fill="#7d281f"/><rect x="104" y="31" width="4" height="8" fill="#c79b4b"/><rect x="102" y="43" width="3" height="2" fill="#541913"/><rect x="107" y="43" width="3" height="2" fill="#541913"/>
+      </g>
+      <!-- Center Battlement Wall & Gatehouse -->
+      <rect x="26" y="16" width="68" height="32" fill="#373a37"/>
+      <rect x="28" y="12" width="10" height="4" fill="#555954"/><rect x="44" y="12" width="10" height="4" fill="#555954"/><rect x="66" y="12" width="10" height="4" fill="#555954"/><rect x="82" y="12" width="10" height="4" fill="#555954"/>
+      <rect x="26" y="16" width="68" height="2" fill="#5f645e"/>
+      <rect x="34" y="20" width="8" height="4" fill="#484d48"/><rect x="76" y="22" width="8" height="4" fill="#484d48"/>
+      <!-- Gate Arch & Dark Interior -->
+      <rect x="42" y="24" width="36" height="24" fill="#232523"/>
+      <rect x="46" y="26" width="28" height="22" fill="#12100e"/>
+      <!-- Wall Torches inside Arch -->
+      <g class="pv-bldg-torch">
+        <rect x="48" y="36" width="2" height="5" fill="#5c3d24"/><rect x="48" y="33" width="2" height="3" fill="#e69237"/><rect x="48" y="32" width="2" height="1" fill="#f7d279"/>
+        <rect x="70" y="36" width="2" height="5" fill="#5c3d24"/><rect x="70" y="33" width="2" height="3" fill="#e69237"/><rect x="70" y="32" width="2" height="1" fill="#f7d279"/>
+      </g>
+      <!-- Iron Portcullis Grate -->
+      <g class="pv-bldg-gate">
+        <rect x="48" y="26" width="2" height="20" fill="#5e6469"/><rect x="55" y="26" width="2" height="20" fill="#5e6469"/><rect x="63" y="26" width="2" height="20" fill="#5e6469"/><rect x="70" y="26" width="2" height="20" fill="#5e6469"/>
+        <rect x="46" y="30" width="28" height="2" fill="#43484c"/><rect x="46" y="38" width="28" height="2" fill="#43484c"/>
+      </g>
+    </svg>`,
+  smith: `
+    <svg class="pv-bldg-svg" viewBox="0 0 120 48" shape-rendering="crispEdges" aria-hidden="true">
+      <!-- Chimney & Animated Smoke -->
+      <g class="pv-bldg-smoke">
+        <rect x="94" y="2" width="4" height="3" fill="#7d7871" opacity=".55"/>
+        <rect x="91" y="6" width="5" height="3" fill="#6b6660" opacity=".7"/>
+      </g>
+      <rect x="88" y="10" width="14" height="38" fill="#474440"/><rect x="86" y="10" width="18" height="3" fill="#5c5852"/>
+      <rect x="90" y="16" width="4" height="4" fill="#363330"/><rect x="96" y="22" width="4" height="4" fill="#5a554f"/>
+      <!-- Stepped Dark Oak Roof -->
+      <rect x="14" y="16" width="88" height="4" fill="#5b3b23"/><rect x="10" y="20" width="96" height="4" fill="#472d1a"/><rect x="6" y="24" width="104" height="4" fill="#321f11"/>
+      <rect x="18" y="16" width="80" height="2" fill="#785032"/>
+      <!-- Timber Posts & Back Wall -->
+      <rect x="14" y="28" width="84" height="20" fill="#2c241d"/>
+      <rect x="14" y="28" width="6" height="20" fill="#4f331e"/><rect x="52" y="28" width="6" height="20" fill="#4f331e"/><rect x="84" y="28" width="6" height="20" fill="#4f331e"/>
+      <!-- Glowing Brick Forge Furnace -->
+      <rect x="64" y="30" width="20" height="18" fill="#4e4b47"/><rect x="66" y="32" width="16" height="3" fill="#67635e"/>
+      <rect x="68" y="37" width="12" height="9" fill="#17110d"/>
+      <g class="pv-bldg-forge">
+        <rect x="70" y="40" width="8" height="6" fill="#c75220"/><rect x="71" y="41" width="6" height="4" fill="#eb9438"/><rect x="73" y="42" width="2" height="2" fill="#f7d577"/>
+      </g>
+      <!-- Iron Anvil & Water Quench Barrel -->
+      <rect x="26" y="38" width="14" height="3" fill="#555a60"/><rect x="29" y="41" width="8" height="3" fill="#373b40"/><rect x="27" y="44" width="12" height="4" fill="#232629"/>
+      <rect x="42" y="38" width="8" height="10" fill="#68462a"/><rect x="42" y="40" width="8" height="2" fill="#44484c"/><rect x="44" y="38" width="4" height="2" fill="#4e798c"/>
+      <!-- Hanging Lantern -->
+      <g class="pv-bldg-lantern">
+        <rect x="24" y="28" width="2" height="3" fill="#24272a"/>
+        <rect x="22" y="31" width="6" height="6" fill="#2c3034"/><rect x="23" y="32" width="4" height="4" fill="#e8a446"/><rect x="24" y="33" width="2" height="2" fill="#fbe294"/>
+      </g>
+    </svg>`,
+  square: `
+    <svg class="pv-bldg-svg" viewBox="0 0 120 44" shape-rendering="crispEdges" aria-hidden="true">
+      <!-- Village Well / Gathering Canopy -->
+      <rect x="38" y="10" width="44" height="4" fill="#6d492b"/><rect x="34" y="14" width="52" height="3" fill="#4f331d"/>
+      <rect x="40" y="17" width="4" height="20" fill="#5a3b22"/><rect x="76" y="17" width="4" height="20" fill="#5a3b22"/>
+      <!-- Hanging Lantern & Bucket Rope -->
+      <g class="pv-bldg-lantern">
+        <rect x="59" y="17" width="2" height="5" fill="#7a6244"/>
+        <rect x="57" y="22" width="6" height="6" fill="#2c3034"/><rect x="58" y="23" width="4" height="4" fill="#e8a446"/><rect x="59" y="24" width="2" height="2" fill="#fbe294"/>
+      </g>
+      <!-- Cobblestone Well Curb -->
+      <rect x="38" y="34" width="44" height="10" fill="#4d514b"/><rect x="40" y="34" width="40" height="2" fill="#6d7269"/>
+      <rect x="44" y="36" width="32" height="4" fill="#2d4f60" opacity=".8"/>
+      <rect x="44" y="38" width="6" height="4" fill="#4a693d"/><rect x="70" y="37" width="6" height="4" fill="#4a693d"/>
+      <!-- Fence Posts & Saplings / Flowers -->
+      <g class="pv-bldg-foliage">
+        <rect x="8" y="28" width="4" height="16" fill="#5c3e24"/><rect x="24" y="28" width="4" height="16" fill="#5c3e24"/>
+        <rect x="8" y="32" width="24" height="2" fill="#765031"/><rect x="8" y="38" width="24" height="2" fill="#765031"/>
+        <rect x="14" y="20" width="12" height="10" fill="#446b34"/><rect x="16" y="16" width="8" height="4" fill="#5c8a47"/>
+        <rect x="18" y="30" width="4" height="14" fill="#4e331c"/>
+        <rect x="90" y="28" width="4" height="16" fill="#5c3e24"/><rect x="108" y="28" width="4" height="16" fill="#5c3e24"/>
+        <rect x="90" y="32" width="22" height="2" fill="#765031"/><rect x="90" y="38" width="22" height="2" fill="#765031"/>
+        <rect x="94" y="24" width="12" height="8" fill="#4a7339"/><rect x="97" y="21" width="6" height="3" fill="#64944e"/>
+        <rect x="96" y="28" width="2" height="2" fill="#e0b54c"/><rect x="102" y="26" width="2" height="2" fill="#cf6555"/>
+      </g>
+    </svg>`,
+  board: `
+    <svg class="pv-bldg-svg" viewBox="0 0 120 46" shape-rendering="crispEdges" aria-hidden="true">
+      <!-- Tall Oak Shingle Roof -->
+      <rect x="20" y="8" width="80" height="4" fill="#6d482a"/><rect x="14" y="12" width="92" height="4" fill="#54361f"/><rect x="10" y="16" width="100" height="4" fill="#3a2413"/>
+      <rect x="24" y="8" width="72" height="2" fill="#875c38"/>
+      <!-- Heavy Oak Frame Posts -->
+      <rect x="18" y="20" width="6" height="26" fill="#4b301b"/><rect x="96" y="20" width="6" height="26" fill="#4b301b"/>
+      <!-- Cork & Oak Backing Board -->
+      <rect x="24" y="20" width="72" height="22" fill="#6e4b2e"/><rect x="26" y="22" width="68" height="18" fill="#5b3d24"/>
+      <!-- Pinned Mini Quest Flyers & Wax Seals -->
+      <g class="pv-bldg-scroll">
+        <rect x="30" y="25" width="18" height="12" fill="#d8c8a2"/><rect x="38" y="24" width="2" height="2" fill="#9c2f24"/>
+        <rect x="33" y="29" width="12" height="2" fill="#6e5b43"/><rect x="33" y="33" width="8" height="2" fill="#8a7457"/>
+        <rect x="54" y="24" width="20" height="14" fill="#e2d3b0"/><rect x="63" y="23" width="2" height="2" fill="#9c2f24"/>
+        <rect x="57" y="28" width="14" height="2" fill="#5b4a36"/><rect x="57" y="32" width="10" height="2" fill="#7d684d"/>
+        <rect x="78" y="26" width="12" height="10" fill="#c9b68d"/><rect x="83" y="25" width="2" height="2" fill="#4b6b3c"/>
+      </g>
+      <!-- Hooked Lantern on Right Post -->
+      <rect x="102" y="22" width="8" height="2" fill="#3a2413"/>
+      <g class="pv-bldg-lantern">
+        <rect x="107" y="24" width="2" height="3" fill="#24272a"/>
+        <rect x="105" y="27" width="6" height="6" fill="#2c3034"/><rect x="106" y="28" width="4" height="4" fill="#e8a446"/><rect x="107" y="29" width="2" height="2" fill="#fbe294"/>
+      </g>
+      <!-- Supply Crate at Base -->
+      <rect x="6" y="36" width="10" height="10" fill="#765031"/><rect x="7" y="37" width="8" height="8" fill="#5a3b22"/><rect x="8" y="40" width="6" height="2" fill="#3c2615"/>
+    </svg>`,
+  dungeon: `
+    <svg class="pv-bldg-svg" viewBox="0 0 120 46" shape-rendering="crispEdges" aria-hidden="true">
+      <!-- Overgrown Earth & Grass Turf Overhang -->
+      <rect x="2" y="8" width="116" height="6" fill="#446235"/><rect x="6" y="6" width="26" height="2" fill="#577b44"/><rect x="74" y="6" width="38" height="2" fill="#577b44"/>
+      <rect x="2" y="14" width="116" height="6" fill="#463222"/>
+      <!-- Dangling Pixel Vines -->
+      <g class="pv-bldg-vines">
+        <rect x="18" y="14" width="3" height="12" fill="#3e5c30"/><rect x="21" y="20" width="2" height="6" fill="#4e703d"/>
+        <rect x="96" y="14" width="3" height="14" fill="#3e5c30"/><rect x="93" y="18" width="3" height="7" fill="#4e703d"/>
+      </g>
+      <!-- Sunken Deepslate & Mossy Stone Crypt -->
+      <rect x="12" y="20" width="96" height="26" fill="#2b2e2c"/>
+      <rect x="16" y="22" width="10" height="6" fill="#3c403d"/><rect x="92" y="24" width="12" height="6" fill="#3c403d"/>
+      <rect x="22" y="32" width="8" height="6" fill="#455c39"/><rect x="88" y="34" width="8" height="6" fill="#455c39"/>
+      <!-- Recessed Dark Passage & Treasure Glint -->
+      <rect x="34" y="24" width="52" height="22" fill="#181a19"/>
+      <rect x="38" y="26" width="44" height="20" fill="#0b0c0c"/>
+      <rect x="54" y="40" width="12" height="6" fill="#593b21"/><rect x="58" y="42" width="4" height="2" fill="#c79e4a"/>
+      <!-- Crypt Wall Torches -->
+      <g class="pv-bldg-torch">
+        <rect x="26" y="30" width="2" height="7" fill="#5a3c23"/><rect x="25" y="26" width="4" height="4" fill="#52b89a"/><rect x="26" y="27" width="2" height="2" fill="#a8f0d8"/>
+        <rect x="92" y="30" width="2" height="7" fill="#5a3c23"/><rect x="91" y="26" width="4" height="4" fill="#52b89a"/><rect x="92" y="27" width="2" height="2" fill="#a8f0d8"/>
+      </g>
+      <!-- Iron Dungeon Gate Bars -->
+      <g class="pv-bldg-gate">
+        <rect x="42" y="26" width="2" height="20" fill="#53595e"/><rect x="50" y="26" width="2" height="20" fill="#53595e"/><rect x="68" y="26" width="2" height="20" fill="#53595e"/><rect x="76" y="26" width="2" height="20" fill="#53595e"/>
+        <rect x="38" y="31" width="44" height="2" fill="#383c40"/><rect x="38" y="39" width="44" height="2" fill="#383c40"/>
+      </g>
+    </svg>`,
+};
+
 function pastHTML() {
   return `
-  <section class="pv-sec pv-past pv-pin" id="past" data-sect="past">
-    <div class="pv-stage pv-past-stage">
-      <div class="pv-wrap">${head(6, 'Past events', 'Echoes in the maze', 'Events the chapter has run before PeakHacks.')}</div>
-      <div class="pv-past-rail">
+  <section class="pv-sec pv-past" id="past" data-sect="past">
+    <div class="pv-past-stage">
+      <div class="pv-wrap pv-past-head">${head(6, 'Past events', 'Echoes in the maze', 'A village of past builds the chapter has raised before PeakHacks.')}</div>
+      <div class="pv-past-rail" tabindex="0" role="region" aria-label="Past events village">
         <ol class="pv-past-track">
-          ${PAST.map((e, i) => `
-          <li class="pv-card pv-event ${e.boss ? 'is-boss' : ''}" data-tilt style="--i:${i}">
-            <div class="pv-event-art" aria-hidden="true">
-              <span>${pad(i + 1)}</span>
-              <i class="pv-event-icon">${line(e.icon, 1.6)}</i>
+          ${PAST.map((e, i) => {
+            const kind = VILLAGE_KIND[e.icon] || 'board';
+            return `
+          <li class="pv-event pv-bldg pv-bldg--${kind} ${e.boss ? 'is-boss' : ''}" data-kind="${kind}" style="--i:${i}">
+            <div class="pv-bldg-sky" aria-hidden="true">
+              <span class="pv-bldg-num">${pad(i + 1)}</span>
               ${e.boss ? '<b class="pv-event-boss">Boss level</b>' : ''}
+              ${VILLAGE_PROP[kind] || ''}
             </div>
-            <p class="pv-tier">${esc(e.boss ? e.tag.replace(/^Boss level\s*·\s*/, '') : e.tag)}</p>
-            <h3>${esc(e.title)}</h3>
-            ${e.meta ? `<p class="pv-event-meta">${esc(e.meta)}</p>` : ''}
-            <p class="pv-event-text">${esc(e.text)}</p>
-            ${e.stats?.length ? `<ul class="pv-event-stats">${e.stats.map(s => `<li>${esc(s)}</li>`).join('')}</ul>` : ''}
-          </li>`).join('')}
+            <div class="pv-bldg-sign">
+              <p class="pv-tier">${esc(e.boss ? e.tag.replace(/^Boss level\s*·\s*/, '') : e.tag)}</p>
+              <h3>${esc(e.title)}</h3>
+              ${e.meta ? `<p class="pv-event-meta">${esc(e.meta)}</p>` : ''}
+              <p class="pv-event-text">${esc(e.text)}</p>
+              ${e.stats?.length ? `<ul class="pv-event-stats">${e.stats.map(s => `<li>${esc(s)}</li>`).join('')}</ul>` : ''}
+            </div>
+            <div class="pv-bldg-base" aria-hidden="true"></div>
+          </li>`;
+          }).join('')}
         </ol>
       </div>
-      <div class="pv-ledge" aria-hidden="true">${slot('past', 'run', 'right', 'data-travel="run" data-sticky data-move="treadmill"')}</div>
-      <p class="pv-past-count" aria-hidden="true"><b>01</b> / ${pad(PAST.length)}</p>
+      <div class="pv-ledge" aria-hidden="true">${slot('past', 'run', 'right', 'data-travel="run" data-move="treadmill"')}</div>
+      <div class="pv-wrap pv-past-foot">
+        <p class="pv-past-count" aria-hidden="true"><b>01</b> / ${pad(PAST.length)}</p>
+        <div class="pv-past-pips" aria-hidden="true">${PAST.map((_, i) => `<i${i === 0 ? ' class="is-active"' : ''}></i>`).join('')}</div>
+        <div class="pv-past-ctrl">
+          <span class="pv-past-hint pv-past-hint-mouse" aria-hidden="true">Move pointer across to walk the village</span>
+          <span class="pv-past-hint pv-past-hint-touch" aria-hidden="true">Swipe to walk the village</span>
+          <div class="pv-past-btns">
+            <button type="button" class="pv-past-btn" data-past-dir="-1" aria-label="Previous structure" disabled>‹</button>
+            <button type="button" class="pv-past-btn" data-past-dir="1" aria-label="Next structure">›</button>
+          </div>
+        </div>
+      </div>
     </div>
   </section>`;
 }
