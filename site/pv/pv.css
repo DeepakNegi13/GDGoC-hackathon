@@ -66,7 +66,7 @@ html.pv-boot body:not(.pv-done)::before {
   background:
     radial-gradient(ellipse 58% 46% at 50% 52%, rgba(7, 14, 24, .82), rgba(7, 14, 24, .46) 62%, rgba(7, 14, 24, .28) 82%),
     linear-gradient(180deg, rgba(6, 12, 22, .72) 0, transparent 20%, transparent 62%, rgba(10, 17, 29, .78) 86%, #181b17 100%),
-    #08101c url("../../assets/hero-bg.png") center 42% / cover no-repeat;
+    #08101c url("../../assets/hero-bg.webp") center 42% / cover no-repeat;
 }
 
 /* Progress bar: a dim track with a glowing emerald fill that grows with --pct. */
@@ -124,7 +124,7 @@ body.pv-ready #appShift::after {
 
 @media (max-aspect-ratio: 4/5) {
   html.pv-boot body:not(.pv-done)::before {
-    background-image: radial-gradient(ellipse 58% 46% at 50% 52%, rgba(7, 14, 24, .82), rgba(7, 14, 24, .46) 62%, rgba(7, 14, 24, .28) 82%), linear-gradient(180deg, rgba(6, 12, 22, .72) 0, transparent 20%, transparent 62%, rgba(10, 17, 29, .78) 86%, #181b17 100%), url("../../assets/hero-mobile.png");
+    background-image: radial-gradient(ellipse 58% 46% at 50% 52%, rgba(7, 14, 24, .82), rgba(7, 14, 24, .46) 62%, rgba(7, 14, 24, .28) 82%), linear-gradient(180deg, rgba(6, 12, 22, .72) 0, transparent 20%, transparent 62%, rgba(10, 17, 29, .78) 86%, #181b17 100%), url("../../assets/hero-mobile.webp");
     background-position: center 40%;
   }
 }
@@ -1009,7 +1009,7 @@ body.pv-on [data-split].in .pv-ch {
   z-index: 0;
   transform-origin: 50% 38%;
   will-change: transform;
-  background: #08101c url("../../assets/hero-bg.png") center 42% / cover no-repeat;
+  background: #08101c url("../../assets/hero-bg.webp") center 42% / cover no-repeat;
 }
 
 .pv-hero-media video {
@@ -1200,9 +1200,13 @@ body.pv-on [data-split].in .pv-ch {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 312px;
+  width: 248px;
   max-width: 100%;
   min-height: 44px;
+}
+
+.pv-devfolio-wrap.is-devfolio-preview {
+  width: 292px;
 }
 
 .pv-devfolio-wrap .apply-button,
@@ -1217,7 +1221,8 @@ body.pv-on [data-split].in .pv-ch {
 
 .pv-devfolio-wrap.is-sdk-ready .apply-button,
 .pv-devfolio-wrap.is-sdk-ready iframe.devfolio-button-iframe {
-  position: static;
+  position: relative;
+  flex: none;
   opacity: 1;
   pointer-events: auto;
 }
@@ -1344,7 +1349,7 @@ body.pv-on [data-split].in .pv-ch {
 /* Portrait screens get the vertical aurora mobile artwork. */
 @media (max-aspect-ratio: 4/5) {
   .pv-hero-media {
-    background-image: url("../../assets/hero-mobile.png");
+    background-image: url("../../assets/hero-mobile.webp");
     background-position: center 40%;
     transform-origin: 50% 40%;
   }
@@ -5667,7 +5672,8 @@ body.pv-on [data-split].in .pv-ch {
     gap: 10px;
   }
 
-  .pv-devfolio-wrap {
+  .pv-devfolio-wrap,
+  .pv-devfolio-wrap.is-devfolio-preview {
     width: 100%;
   }
 

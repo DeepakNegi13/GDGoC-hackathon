@@ -125,7 +125,7 @@ function heroHTML(c) {
     </div>
     <div class="pv-hero-inner">
       <p class="pv-eyebrow pv-intro"><img class="pv-eyebrow-icon" src="assets/favicon.png" alt="" width="16" height="16"><span data-scramble>${esc(c.eyebrow || 'GDG on Campus · NIT Hamirpur presents')}</span></p>
-      <h1 class="pv-wordmark pv-intro" id="pvTitle"><span class="sr">PeakHacks</span><img class="pv-wordmark-img" src="assets/hero-title.png" alt="" width="2172" height="724" decoding="async" fetchpriority="high" aria-hidden="true"></h1>
+      <h1 class="pv-wordmark pv-intro" id="pvTitle"><span class="sr">PeakHacks</span><img class="pv-wordmark-img" src="assets/hero-title.webp" alt="" width="1480" height="493" decoding="async" fetchpriority="high" aria-hidden="true"></h1>
       <div class="pv-count pv-intro" role="timer" aria-label="Time until hacking starts" data-starts="${esc(c.starts)}" data-ends="${esc(c.ends)}"></div>
       <div class="pv-hero-cta pv-intro">
         ${devfolioButtonHTML()}
@@ -734,6 +734,7 @@ function initDevfolioFallback(root) {
   const wraps = $$('.pv-devfolio-wrap', root);
   if (!wraps.length) return;
   const isLocal = location.hostname === 'localhost' || location.hostname.endsWith('.localhost');
+  if (isLocal) wraps.forEach(w => w.classList.add('is-devfolio-preview'));
   if (!isLocal && location.protocol !== 'https:') return;
 
   let hostAllowed = isLocal;
