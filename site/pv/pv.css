@@ -4323,12 +4323,24 @@ body.pv-on [data-split].in .pv-ch {
   padding: 22px 26px 28px 22px;
   overflow: hidden;
   isolation: isolate;
+  position: relative;
   background: #30332c;
   opacity: 0;
   filter: blur(8px) brightness(1);
   transform-origin: calc(50% - var(--dir) * 50%) 50%;
   transform: perspective(1100px) translate3d(calc(var(--dir) * 70px), 18px, 0) rotateY(calc(var(--dir) * 38deg)) scale(.9);
   transition: opacity .9s var(--ease), transform 1.15s cubic-bezier(.2, .9, .25, 1.08), filter .8s var(--ease), border-color .5s, box-shadow .5s;
+}
+
+.pv-tl-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .5s var(--ease);
 }
 
 /* Depth: cards away from the runner's line dim through a dark layer; sections.js sets its opacity per frame. */
@@ -4353,9 +4365,44 @@ body.pv-on [data-split].in .pv-ch {
   transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
 }
 
-.pv-tl-item.is-active .pv-tl-card {
-  border-color: rgba(255, 138, 61, .42);
-  box-shadow: inset 3px 0 #adbf96, 0 4px 0 #171b16;
+.pv-tl-item.is-past.is-active .pv-tl-card {
+  border-color: rgba(255, 196, 105, .9);
+  box-shadow:
+    inset 3px 0 #ffc469,
+    inset 0 1px 0 rgba(255, 243, 214, .18),
+    0 0 0 1px rgba(255, 196, 105, .22),
+    0 0 34px rgba(255, 138, 61, .28),
+    0 8px 24px rgba(0, 0, 0, .45);
+}
+
+.pv-tl-item[data-side="l"].is-past.is-active .pv-tl-card {
+  --spot-x: 100%;
+}
+
+.pv-tl-item[data-side="r"].is-past.is-active .pv-tl-card {
+  --spot-x: 0%;
+}
+
+.pv-tl-item.is-past.is-active .pv-tl-card::before {
+  opacity: 1;
+  background: radial-gradient(
+    ellipse 54% 115% at var(--spot-x) 50%,
+    rgba(255, 196, 105, .24),
+    rgba(255, 138, 61, .1) 42%,
+    transparent 78%
+  ), linear-gradient(115deg, #39352b 0%, #30332c 52%, #39291f 100%);
+}
+
+.pv-tl-item.is-past.is-active .pv-tl-card h3 {
+  color: #fff0cf;
+  text-shadow: 0 0 18px rgba(255, 196, 105, .28);
+}
+
+.pv-tl-item.is-past.is-active .pv-tl-meta time {
+  color: #fff3d6;
+  background: rgba(255, 138, 61, .26);
+  border-color: rgba(255, 196, 105, .72);
+  box-shadow: 0 0 16px rgba(255, 138, 61, .18);
 }
 
 /* Contents rise in after the card has opened. */
@@ -4411,7 +4458,7 @@ body.pv-on [data-split].in .pv-ch {
   filter: drop-shadow(0 0 6px rgba(255, 170, 80, .55));
 }
 
-.pv-tl-item.is-active .pv-tl-icon {
+.pv-tl-item.is-past.is-active .pv-tl-icon {
   color: #fff2d6;
   border-color: var(--lava);
   animation: pv-icon 2.4s ease-in-out infinite;
@@ -5483,6 +5530,10 @@ body.pv-on [data-split].in .pv-ch {
   .pv-tl-item[data-side] .pv-tl-card {
     grid-column: 2;
     --dir: 1;
+  }
+
+  .pv-tl-item[data-side="l"].is-past.is-active .pv-tl-card {
+    --spot-x: 0%;
   }
 
   .pv-tl-item[data-side] .pv-tl-branch {
