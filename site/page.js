@@ -8,8 +8,10 @@ import { initHero } from './pv/hero.js';
 import { initSections } from './pv/sections.js';
 import { initEmbers } from './pv/embers.js';
 import { measure, kick, reduced } from './pv/scroll.js';
+import { initRegistration } from './register.js';
 
 export function initPageView() {
+  initRegistration();
   if (document.getElementById('pv')) return;
   // As the landing page (?plain) the page sits under a loading screen until it is
   // ready; as the 3D view's fallback it shows at once.
