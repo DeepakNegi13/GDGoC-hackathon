@@ -2511,7 +2511,17 @@ body.pv-on [data-split].in .pv-ch {
   display: inline-flex;
   width: 18px;
   height: 18px;
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--ore, #d6bd86) 65%, transparent));
 }
+
+[data-ore="gold"] { --ore: #f7be16; }
+[data-ore="netherite"] { --ore: #d6bd86; }
+[data-ore="diamond"] { --ore: #4fd1c5; }
+[data-ore="copper"] { --ore: #eba071; }
+[data-ore="emerald"] { --ore: #2ecc71; }
+[data-ore="amethyst"] { --ore: #b388ff; }
+[data-ore="redstone"] { --ore: #ff6b78; }
+[data-ore="lapis"] { --ore: #5b94ff; }
 
 .pv-prize.p1 .pv-pedestal-ore {
   width: 14px;
@@ -2653,7 +2663,7 @@ body.pv-on [data-split].in .pv-ch {
   display: block;
   transform-origin: center bottom;
   transition: transform .35s var(--spring);
-  transform: rotate(calc((var(--chest-p, 0) - .5) * 4deg));
+  transform: rotate(calc((var(--chest-p, .5) - .5) * 10deg)) translateY(calc((var(--chest-p, .5) - .5) * -6px));
 }
 
 .pv-chest-btn:hover .pv-chest {
@@ -2754,10 +2764,10 @@ body.pv-on [data-split].in .pv-ch {
   color: var(--text);
 }
 
-/* Minecraft 6-slot Inventory Hotbar */
+/* Minecraft Inventory Hotbar */
 .pv-hotbar {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--loot-cols, 4), minmax(0, 1fr));
   gap: 6px;
   padding: 6px;
   background: #1a1c18;
@@ -2830,6 +2840,10 @@ body.pv-on [data-split].in .pv-ch {
   background: rgba(16, 4, 22, .94);
   border: 2px solid color-mix(in srgb, var(--tone, #b388ff) 75%, #2a004f);
   box-shadow: 0 0 0 2px #09020e, inset 0 0 18px color-mix(in srgb, var(--tone, #b388ff) 14%, transparent);
+}
+
+.pv-mc-tooltip[hidden] {
+  display: none;
 }
 
 .pv-mc-tooltip.is-pop {
@@ -2914,7 +2928,8 @@ body.pv-on [data-split].in .pv-ch {
   height: 30px;
   padding: 4px;
   background: #1b1e19;
-  border: 2px solid #353b31;
+  border: 2px solid color-mix(in srgb, var(--ore, #adbf96) 50%, #2b3027);
+  box-shadow: 0 0 12px -4px color-mix(in srgb, var(--ore, #adbf96) 45%, transparent);
   display: grid;
   place-items: center;
   flex: none;
@@ -2929,9 +2944,9 @@ body.pv-on [data-split].in .pv-ch {
 .pv-special-rarity {
   font: 700 10px/1 var(--f-label);
   letter-spacing: .12em;
-  color: var(--soul);
+  color: var(--ore, var(--soul));
   padding: 4px 8px;
-  border: 1px solid var(--line);
+  border: 1px solid color-mix(in srgb, var(--ore, var(--soul)) 40%, transparent);
   border-radius: 999px;
 }
 
@@ -5684,7 +5699,7 @@ body.pv-on [data-split].in .pv-ch {
   }
 
   .pv-hotbar {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--loot-cols-sm, 4), minmax(0, 1fr));
     gap: 5px;
     padding: 5px;
   }

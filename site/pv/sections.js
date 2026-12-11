@@ -197,25 +197,33 @@ function awards(root) {
   const thresholds = [0.08, 0.24, 0.42];
   const counted = new Set();
 
+  const xpHud = $('.pv-xp-hud', sec);
   const xpStatus = $('.pv-xp-status', sec);
   const xpTotal = $('.pv-xp-total', sec);
   const xpLvl = $('.pv-xp-lvl b', sec);
   const xpSegs = $$('.pv-xp-bar i', sec);
+  const specials = $$('.pv-special[data-val]', sec);
+  const specialsVal = specials.reduce((sum, el) => sum + (Number(el.dataset.val) || 0), 0);
+  const tiersTotal = order.reduce((sum, el) => sum + (Number(el.dataset.val) || 0), 0) + specialsVal;
+  const poolTotal = Number(xpHud?.dataset.poolTotal) || tiersTotal;
+  const poolLabel = xpHud?.dataset.poolLabel || `₹${poolTotal.toLocaleString('en-IN')}`;
   let lastSegs = -1, lastTotalStr = '', lastStatus = '', lastLvl = '';
 
-  const tierStatus = p =>
-    p >= 0.72 ? 'Full ₹85,000+ Hoard & Swag Ready' :
-    p >= 0.42 ? '1st Place Champion Vault Unlocked' :
-    p >= 0.24 ? '2nd Place Diamond Vault Unlocked' :
-    p >= 0.08 ? '3rd Place Copper Vault Unlocked' :
+  const tierStatus = (p, full) =>
+    full ? `Full ${poolLabel} Hoard & Swag Ready` :
+    p > 0.42 ? '1st Place Champion Vault Unlocked' :
+    p > 0.24 ? '2nd Place Diamond Vault Unlocked' :
+    p > 0.08 ? '3rd Place Copper Vault Unlocked' :
     'Scroll to unlock vault';
 
   track(pin, p => {
     signals.awardsP = p;
     stage.style.setProperty('--p', p.toFixed(4));
+    let revealed = 0;
     order.forEach((c, i) => {
       const on = p > thresholds[i] || reduced;
       c.classList.toggle('in', on);
+      if (on) revealed += Number(c.dataset.val) || 0;
       const amt = c.querySelector('[data-count]');
       if (on && amt && !counted.has(c)) {
         counted.add(c);
@@ -223,18 +231,20 @@ function awards(root) {
       }
     });
 
-    const prog = reduced ? 1 : clamp(p / 0.78);
+    const full = p >= 0.65 || reduced;
+    if (full) revealed = Math.max(revealed + specialsVal, poolTotal);
+
+    const prog = clamp(revealed / Math.max(1, poolTotal));
     const segs = Math.round(prog * xpSegs.length);
     if (segs !== lastSegs) {
       lastSegs = segs;
       xpSegs.forEach((s, i) => s.classList.toggle('is-lit', i < segs));
     }
-    const val = Math.round(prog * 85000);
-    const totalStr = prog >= 0.99 ? '₹85,000+ Unlocked!' : `₹${val.toLocaleString('en-IN')} / ₹85,000+`;
+    const totalStr = full ? `${poolLabel} Unlocked!` : `₹${revealed.toLocaleString('en-IN')} / ${poolLabel}`;
     if (xpTotal && totalStr !== lastTotalStr) { lastTotalStr = totalStr; setText(xpTotal, totalStr); }
-    const lvlStr = String(Math.round(prog * 85));
+    const lvlStr = String(Math.round(revealed / 1000));
     if (xpLvl && lvlStr !== lastLvl) { lastLvl = lvlStr; setText(xpLvl, lvlStr); }
-    const stStr = reduced ? 'Full ₹85,000+ Hoard & Swag Ready' : tierStatus(p);
+    const stStr = tierStatus(p, full);
     if (xpStatus && stStr !== lastStatus) { lastStatus = stStr; setText(xpStatus, stStr); }
   });
 
@@ -242,6 +252,8 @@ function awards(root) {
   let audioCtx = null;
   const playChime = kind => {
     try {
+      if (window.__home?.sound && !window.__home.sound.on) return;
+      if (localStorage.getItem('terryhome-sound') === 'off') return;
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
       if (!audioCtx) audioCtx = new AC();
@@ -263,13 +275,14 @@ function awards(root) {
     } catch {}
   };
 
-  // Loot chest: scroll wiggle + auto-open on view + click to toggle + hotbar slot inspector.
+  // Loot chest: viewport scroll wiggle + auto-open on view + click to toggle + hotbar slot inspector.
   const lootZone = $('.pv-loot-zone', sec);
   if (lootZone) {
     track(lootZone, p => {
       lootZone.style.setProperty('--chest-p', p.toFixed(3));
-    });
+    }, { viewport: true });
     const chestBtn = $('.pv-chest-btn', lootZone);
+    const chestPanel = $('#pvChestPanel', lootZone);
     const sparksBox = $('.pv-chest-sparks', lootZone);
     const slotBtns = $$('.pv-slot-btn', lootZone);
     const tipBox = $('.pv-mc-tooltip', lootZone);
@@ -298,6 +311,7 @@ function awards(root) {
     const setChestOpen = open => {
       lootZone.classList.toggle('is-open', open);
       chestBtn?.setAttribute('aria-expanded', String(open));
+      if (chestPanel) chestPanel.hidden = !open;
       if (open) burstSparks();
     };
 
@@ -315,8 +329,10 @@ function awards(root) {
         const on = i === idx;
         b.classList.toggle('is-active', on);
         b.setAttribute('aria-selected', String(on));
+        b.tabIndex = on ? 0 : -1;
       });
       if (tipBox) {
+        if (btn.id) tipBox.setAttribute('aria-labelledby', btn.id);
         tipBox.style.setProperty('--tone', btn.dataset.tone || '#b388ff');
         if (tipName) setText(tipName, btn.dataset.name || '');
         if (tipRarity) setText(tipRarity, btn.dataset.rarity || '');
@@ -341,12 +357,17 @@ function awards(root) {
     slotBtns.forEach((b, i) => {
       b.addEventListener('click', () => { userToggled = true; selectSlot(i); });
       b.addEventListener('keydown', e => {
-        if (e.key === 'ArrowRight') { e.preventDefault(); const n = (i + 1) % slotBtns.length; slotBtns[n].focus(); selectSlot(n); }
-        else if (e.key === 'ArrowLeft') { e.preventDefault(); const n = (i - 1 + slotBtns.length) % slotBtns.length; slotBtns[n].focus(); selectSlot(n); }
+        if (!/Arrow(Left|Right)/.test(e.key)) return;
+        e.preventDefault();
+        const n = (i + (e.key === 'ArrowRight' ? 1 : slotBtns.length - 1)) % slotBtns.length;
+        userToggled = true;
+        slotBtns[n].focus();
+        selectSlot(n);
       });
     });
     lootZone.addEventListener('keydown', e => {
-      if (e.key >= '1' && e.key <= '6') {
+      const maxKey = String(Math.min(9, slotBtns.length));
+      if (e.key >= '1' && e.key <= maxKey) {
         const idx = Number(e.key) - 1;
         if (slotBtns[idx]) { e.preventDefault(); userToggled = true; slotBtns[idx].focus(); selectSlot(idx); }
       }

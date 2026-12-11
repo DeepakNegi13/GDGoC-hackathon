@@ -39,14 +39,32 @@ function read() {
       rank: ['gold', 'silver', 'bronze'].find(c => p.classList.contains(c)) || '',
       ore: p.dataset.ore || 'gold',
       rarity: p.dataset.rarity || 'RARE',
-      category: p.dataset.category || 'build',
       value: Number(amount.replace(/[^\d]/g, '')) || 0,
       amount,
       title: noEmoji(txt(p.querySelector('h3'))),
       text: txt(p.querySelector('p')),
     };
   });
-  const swag = { title: txt($('#prizes .swag-box h3')), text: txt($('#prizes .swag-box p')) };
+  const poolLead = txt($('#prizes > p strong')) || txt($('#prizes > p'));
+  const poolNumMatch = poolLead.match(/[\d,]+/);
+  const sumPrizes = prizes.reduce((sum, p) => sum + p.value, 0);
+  const poolNum = poolNumMatch ? Number(poolNumMatch[0].replace(/,/g, '')) : 0;
+  const poolTotal = Math.max(poolNum, sumPrizes);
+  const poolShort = `₹${poolTotal.toLocaleString('en-IN')}${/\+|more/i.test(poolLead) ? '+' : ''}`;
+  const pool = { total: poolTotal, short: poolShort, headline: txt($('#prizes > p strong')) };
+
+  const swagBox = $('#prizes .swag-box');
+  const swagLis = swagBox ? $$('li', swagBox).map(li => txt(li)).filter(Boolean) : [];
+  const swagText = txt(swagBox?.querySelector('p'));
+  const swagItems = swagLis.length
+    ? swagLis
+    : swagText
+        .replace(/^.*?\b(?:receives?|gets?|includes?)\b\s*:?\s*/i, '')
+        .replace(/\.+$/, '')
+        .split(/\s*,\s*(?:and\s+)?|\s+and\s+/i)
+        .map(s => s.replace(/^(?:a|an)\s+(?:limited-edition\s+)?/i, '').trim())
+        .filter(Boolean);
+  const swag = { title: txt(swagBox?.querySelector('h3')), text: swagText, items: swagItems };
 
   const sponsors = $$('#sponsors .listing').map(l => {
     const [tier, ...rest] = txt(l.querySelector('p')).split(/\s+—\s+/);
@@ -72,7 +90,7 @@ function read() {
   return {
     eyebrow: txt($('.hero-eyebrow', hero)), tag: txt($('.hero-tag', hero)), facts,
     starts: hero?.dataset.starts || '', ends: hero?.dataset.ends || '',
-    schedule, prizes, swag, sponsors, tracks, roles, stats, welcome, venue,
+    schedule, prizes, pool, swag, sponsors, tracks, roles, stats, welcome, venue,
   };
 }
 
@@ -255,6 +273,7 @@ function partnersHTML(c) {
 
 // 16×16 pixel-art Minecraft icons for prize ores and loot chest items.
 const ORE_ICON = {
+  gold: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="5" width="12" height="6" fill="#5c3d0e"/><rect x="3" y="6" width="10" height="4" fill="#f7be16"/><rect x="4" y="5" width="8" height="2" fill="#ffe066"/><rect x="4" y="6" width="3" height="1" fill="#fff8c9"/></svg>`,
   netherite: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="2" width="12" height="12" fill="#2c2429"/><rect x="3" y="3" width="10" height="10" fill="#463b42"/><rect x="4" y="4" width="3" height="2" fill="#d6bd86"/><rect x="9" y="5" width="3" height="3" fill="#ffd970"/><rect x="5" y="9" width="4" height="3" fill="#a86b46"/><rect x="4" y="4" width="1" height="1" fill="#fff3c4"/></svg>`,
   diamond: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path d="M5 2h6l3 4-6 8-6-8z" fill="#183a42"/><path d="M5 3h6l2 3-5 7-5-7z" fill="#4fd1c5"/><path d="M5 3h3v3H3zm3 3h5l-5 7z" fill="#9ff6ec" opacity=".7"/><rect x="5" y="4" width="2" height="2" fill="#ffffff"/></svg>`,
   copper: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="5" width="12" height="6" fill="#3b2013"/><rect x="3" y="6" width="10" height="4" fill="#c76e3f"/><rect x="4" y="5" width="8" height="2" fill="#eba071"/><rect x="4" y="6" width="3" height="1" fill="#ffd5b8"/></svg>`,
@@ -264,11 +283,10 @@ const ORE_ICON = {
   lapis: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 3h8l2 4-2 6H4L2 7z" fill="#132247"/><path d="M5 4h6l2 3-2 5H5L3 7z" fill="#2c6bed"/><rect x="5" y="5" width="4" height="3" fill="#6fa3ff"/><rect x="5" y="5" width="2" height="1" fill="#d8e7ff"/></svg>`,
 };
 
-const LOOT_ITEMS = [
+const LOOT_META = [
   {
-    id: 'hoodie',
-    slot: '01',
-    name: 'PeakHacks Embroidered Hoodie',
+    match: /hoodie|jacket|sweatshirt/i,
+    label: 'Hoodie',
     rarity: 'EPIC ARMOR',
     tone: '#b388ff',
     stat: '+10 Warmth · +5 Hacker Drip',
@@ -276,9 +294,8 @@ const LOOT_ITEMS = [
     svg: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path d="M5 2h6l3 3v7h-3v2H5v-2H2V5z" fill="#1b1c20"/><path d="M5 3h6l2 2v6h-2v2H5v-2H3V5z" fill="#456d38"/><rect x="6" y="3" width="4" height="2" fill="#2c4526"/><rect x="6" y="7" width="4" height="2" fill="#d6bd86"/></svg>`,
   },
   {
-    id: 'stickers',
-    slot: '02',
-    name: 'Holographic Sticker Pack',
+    match: /sticker|decal/i,
+    label: 'Stickers',
     rarity: 'RARE ENCHANT',
     tone: '#4fd1c5',
     stat: '+8 Laptop Armor · Prism Glint',
@@ -286,9 +303,8 @@ const LOOT_ITEMS = [
     svg: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="3" width="10" height="10" fill="#182026"/><rect x="4" y="4" width="8" height="8" fill="#4fd1c5"/><rect x="5" y="5" width="6" height="6" fill="#ffd166"/><rect x="6" y="6" width="4" height="4" fill="#9b5de5"/><rect x="5" y="5" width="2" height="2" fill="#ffffff"/></svg>`,
   },
   {
-    id: 'bottle',
-    slot: '03',
-    name: 'Stainless Steel Flask',
+    match: /bottle|flask|tumbler/i,
+    label: 'Bottle',
     rarity: 'POTION OF FOCUS',
     tone: '#6fe3b5',
     stat: '24:00 Hydration Buff',
@@ -296,36 +312,39 @@ const LOOT_ITEMS = [
     svg: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="6" y="2" width="4" height="2" fill="#3a3d45"/><rect x="5" y="4" width="6" height="10" fill="#1f242c"/><rect x="6" y="5" width="4" height="8" fill="#a9b0b8"/><rect x="6" y="5" width="1" height="8" fill="#e6ecf2"/><rect x="7" y="8" width="2" height="2" fill="#4fd1c5"/></svg>`,
   },
   {
-    id: 'passport',
-    slot: '04',
-    name: 'NFC Participant Passport',
+    match: /passport|badge|nfc|pass/i,
+    label: 'Passport',
     rarity: 'PORTAL KEY',
     tone: '#f7be16',
     stat: 'Tap Check-In · Meal Pass',
     desc: 'Tap-enabled builder badge unlocking meals, mentor queues, and midnight trivia.',
     svg: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="2" width="10" height="12" fill="#1f1a16"/><rect x="4" y="3" width="8" height="10" fill="#3b2d22"/><rect x="5" y="5" width="6" height="3" fill="#f7be16"/><rect x="5" y="9" width="6" height="1" fill="#4fd1c5"/><rect x="5" y="11" width="4" height="1" fill="#adbf96"/></svg>`,
   },
-  {
-    id: 'credits',
-    slot: '05',
-    name: 'Cloud & AI API Credits',
-    rarity: 'REDSTONE FUEL',
-    tone: '#ff7a59',
-    stat: 'Sponsor Compute & Tooling',
-    desc: 'Developer credits from event partners to deploy agents, models, and backends.',
-    svg: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path d="M8 2h3l-2 5h3l-5 7 1-5H5z" fill="#3b1710"/><path d="M8 3h2L8 7h3l-4 5 1-4H6z" fill="#ff9f43"/><rect x="8" y="4" width="1" height="2" fill="#fff4b8"/></svg>`,
-  },
-  {
-    id: 'raffle',
-    slot: '06',
-    name: 'Sponsor Perks & Mystery Drops',
-    rarity: 'LEGENDARY DROP',
-    tone: '#ffd166',
-    stat: 'Fast-Track · Hardware Loot',
-    desc: 'Top teams unlock fast-track sponsor interviews, hardware kits, and bonus drops.',
-    svg: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path d="M7 1h2v3h3l2 2v2h-3l2 4-2 2-3-2-3 2-2-2 2-4H2V6l2-2h3z" fill="#463110"/><path d="M7 3h2v3h3v2H9l1 4-2-1-2 1 1-4H4V6h3z" fill="#ffd166"/><rect x="7" y="6" width="2" height="2" fill="#ffffff"/></svg>`,
-  },
 ];
+
+const DEFAULT_LOOT_META = {
+  rarity: 'ATTENDEE LOOT',
+  tone: '#adbf96',
+  stat: 'Included for Every Hacker',
+  desc: 'Included in the PeakHacks attendee swag kit at check-in.',
+  svg: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="4" width="10" height="9" fill="#2c2419"/><rect x="4" y="5" width="8" height="7" fill="#a4683a"/><rect x="7" y="4" width="2" height="8" fill="#ffd166"/><rect x="4" y="7" width="8" height="2" fill="#ffd166"/></svg>`,
+};
+
+function buildLootItems(names) {
+  return names.map((name, i) => {
+    const meta = LOOT_META.find(m => m.match.test(name)) || DEFAULT_LOOT_META;
+    return {
+      slot: pad(i + 1),
+      name,
+      label: meta.label || (name.length <= 9 ? name : name.split(/\s+/).pop()) || name,
+      rarity: meta.rarity,
+      tone: meta.tone,
+      stat: meta.stat,
+      desc: meta.desc,
+      svg: meta.svg,
+    };
+  });
+}
 
 function awardsHTML(c) {
   const [p1, p2, p3, ...specials] = c.prizes;
@@ -343,15 +362,17 @@ function awardsHTML(c) {
       </div>
     </div>` : '';
   const shards = ['emerald', 'diamond', 'netherite', 'amethyst', 'redstone', 'diamond', 'lapis', 'emerald', 'netherite'];
-  const firstLoot = LOOT_ITEMS[0];
+  const lootItems = buildLootItems(c.swag.items || []);
+  const firstLoot = lootItems[0];
+  const poolText = c.pool.headline || c.pool.short;
   return `
   <section class="pv-sec pv-awards" id="awards" data-sect="awards">
     <div class="pv-pin pv-awards-pin"><div class="pv-stage">
-      ${head(4, 'Prizes', 'The hoard', '₹85,000 and more coming !! Scroll to unlock every tier, then crack open the loot chest.', 'center')}
-      <div class="pv-xp-hud" aria-label="Prize pool scroll progress">
+      ${head(4, 'Prizes', 'THE HOARD', `${poolText} Scroll to unlock every tier, then crack open the loot chest.`, 'center')}
+      <div class="pv-xp-hud" aria-label="Prize pool scroll progress" data-pool-total="${c.pool.total}" data-pool-label="${esc(c.pool.short)}">
         <div class="pv-xp-meta">
           <span class="pv-xp-status">Scroll to unlock vault</span>
-          <span class="pv-xp-total">₹0 / ₹85,000+</span>
+          <span class="pv-xp-total">₹0 / ${esc(c.pool.short)}</span>
         </div>
         <div class="pv-xp-row">
           <div class="pv-xp-bar" aria-hidden="true">${'<i></i>'.repeat(18)}</div>
@@ -368,6 +389,7 @@ function awardsHTML(c) {
     </div></div>
 
     <div class="pv-wrap pv-awards-below">
+      ${lootItems.length ? `
       <div class="pv-card pv-loot-zone" data-r="up">
         <div class="pv-chest-stage">
           <button type="button" class="pv-chest-btn" aria-expanded="false" aria-controls="pvChestPanel" aria-label="Toggle PeakHacks loot chest">
@@ -380,18 +402,18 @@ function awardsHTML(c) {
           </button>
         </div>
 
-        <div class="pv-chest-inspector" id="pvChestPanel">
+        <div class="pv-chest-inspector">
           <p class="pv-kicker"><span>✦</span><i></i><b>All Hackers Receive</b></p>
           <h3>${esc(c.swag.title || 'Swag for All Hackers')}</h3>
-          <div class="pv-hotbar" role="tablist" aria-label="Hacker loot inventory">
-            ${LOOT_ITEMS.map((item, idx) => `
-            <button type="button" class="pv-slot-btn ${idx === 0 ? 'is-active' : ''}" role="tab" aria-selected="${idx === 0}" data-loot-idx="${idx}" data-name="${esc(item.name)}" data-rarity="${esc(item.rarity)}" data-tone="${esc(item.tone)}" data-stat="${esc(item.stat)}" data-desc="${esc(item.desc)}">
+          <div class="pv-hotbar" role="tablist" aria-label="Hacker loot inventory" style="--loot-cols:${lootItems.length};--loot-cols-sm:${lootItems.length > 4 ? 3 : lootItems.length}">
+            ${lootItems.map((item, idx) => `
+            <button type="button" id="pvLootTab${idx}" class="pv-slot-btn ${idx === 0 ? 'is-active' : ''}" role="tab" aria-selected="${idx === 0}" aria-controls="pvChestPanel" tabindex="${idx === 0 ? 0 : -1}" data-loot-idx="${idx}" data-name="${esc(item.name)}" data-rarity="${esc(item.rarity)}" data-tone="${esc(item.tone)}" data-stat="${esc(item.stat)}" data-desc="${esc(item.desc)}">
               <span class="pv-slot-num">${item.slot}</span>
               <span class="pv-slot-ico">${item.svg}</span>
-              <span class="pv-slot-lbl">${esc(item.name.split(' ')[0])}</span>
+              <span class="pv-slot-lbl">${esc(item.label)}</span>
             </button>`).join('')}
           </div>
-          <div class="pv-mc-tooltip" role="tabpanel" aria-live="polite" style="--tone:${esc(firstLoot.tone)}">
+          <div class="pv-mc-tooltip" id="pvChestPanel" role="tabpanel" aria-labelledby="pvLootTab0" aria-live="polite" hidden style="--tone:${esc(firstLoot.tone)}">
             <div class="pv-mc-tip-head">
               <strong class="pv-mc-tip-name">${esc(firstLoot.name)}</strong>
               <span class="pv-mc-tip-rarity">${esc(firstLoot.rarity)}</span>
@@ -400,15 +422,15 @@ function awardsHTML(c) {
             <p class="pv-mc-tip-desc">${esc(firstLoot.desc)}</p>
           </div>
         </div>
-      </div>
+      </div>` : ''}
 
       <div class="pv-specials-wrap" data-r="up">
         <p class="pv-kicker pv-specials-kicker"><span>✦</span><i></i><b>Special Awards</b></p>
         <div class="pv-specials" data-stagger>
           ${specials.map((p, idx) => `
-          <article class="pv-card pv-special" data-r="up" data-tilt data-cat="${esc(p.category)}" style="--i:${idx}">
+          <article class="pv-card pv-special" data-r="up" data-tilt data-ore="${esc(p.ore)}" data-val="${p.value}" style="--i:${idx}">
             <div class="pv-special-head">
-              <span class="pv-special-ore">${ORE_ICON[p.ore] || ORE_ICON.emerald}</span>
+              <span class="pv-special-ore">${ORE_ICON[p.ore] || ORE_ICON.gold}</span>
               <span class="pv-special-rarity">${esc(p.rarity)}</span>
               <p class="pv-prize-amt" data-count>${esc(p.amount)}</p>
             </div>
