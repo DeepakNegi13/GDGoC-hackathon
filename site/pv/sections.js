@@ -480,27 +480,42 @@ function past(root) {
   if (!sec) return;
   const rail = $('.pv-past-rail', sec), list = $('.pv-past-track', sec), count = $('.pv-past-count b', sec);
   const cards = $$('.pv-event', sec);
+  const pips = $$('.pv-past-pips i', sec);
   const ledge = $('.pv-ledge', sec), runSlot = $('.pv-slot-past', sec);
-  let dist = 0, lastX = 0, tx = 0, railX = 0, listLeft = 0;
+  let dist = 0, lastX = 0, tx = 0, railX = 0, listLeft = 0, activeIdx = -1;
   // Card centres along the rail, measured on resize.
   let centres = [];
   const shown = cards.map(() => NaN);
-  const arts = cards.map(c => ({ num: $('.pv-event-art > span', c), icon: $('.pv-event-art > i', c) }));
+  const arts = cards.map(c => ({
+    sky: $('.pv-bldg-sky', c),
+    num: $('.pv-bldg-num', c),
+    sign: $('.pv-bldg-sign', c),
+  }));
+  const syncActive = idx => {
+    if (idx === activeIdx) return;
+    activeIdx = idx;
+    const n = String(idx + 1).padStart(2, '0');
+    if (count && count.textContent !== n) count.textContent = n;
+    cards.forEach((c, i) => c.classList.toggle('is-active', i === idx));
+    pips.forEach((pip, i) => pip.classList.toggle('is-active', i === idx));
+  };
   const unturn = () => cards.forEach((c, i) => {
     shown[i] = NaN; c.style.transform = '';
+    if (arts[i].sky) arts[i].sky.style.translate = '';
     if (arts[i].num) arts[i].num.style.translate = '';
-    if (arts[i].icon) arts[i].icon.style.translate = '';
+    if (arts[i].sign) arts[i].sign.style.translate = '';
   });
   // The runner on the ledge gets the room between the cards and the ledge.
   const fit = () => {
     const room = ledge.getBoundingClientRect().top - rail.getBoundingClientRect().bottom - 12;
-    runSlot?.style.setProperty('--run-h', `${Math.round(clamp(room, 64, 215))}px`);
+    const cap = state.vw < 760 ? 114 : 158;
+    runSlot?.style.setProperty('--run-h', `${Math.round(clamp(room, 72, cap))}px`);
   };
   let railOn = false;
   new IntersectionObserver(([e]) => { railOn = e.isIntersecting; }).observe(sec);
   const size = () => {
     fit();
-    if (flat() || reduced) { sec.style.height = ''; list.style.transform = ''; dist = 0; unturn(); return; }
+    if (flat() || reduced) { sec.style.height = ''; list.style.transform = ''; dist = 0; unturn(); syncActive(0); return; }
     dist = Math.max(0, list.scrollWidth - rail.clientWidth);
     sec.style.height = `${state.vh + dist * 1.15}px`;
     const lr = list.getBoundingClientRect();
@@ -520,15 +535,15 @@ function past(root) {
       const mid = (listLeft + tx + (centres[i] || 0)) / state.vw - 0.5;
       if (Number.isNaN(shown[i]) || Math.abs(mid - shown[i]) > 0.002) {
         shown[i] = mid;
-        // The card turns towards the middle; its art moves against the rail (depth).
+        // The village plot turns towards the middle; its roofline/num/plaque move at distinct depths.
         c.style.transform = `perspective(1100px) rotateY(${(mid * -8).toFixed(2)}deg) rotateX(var(--rx, 0deg))`;
-        if (arts[i].icon) arts[i].icon.style.translate = `${(mid * -70).toFixed(1)}px 0`;
-        if (arts[i].num) arts[i].num.style.translate = `${(mid * 46).toFixed(1)}px 0`;
+        if (arts[i].sky) arts[i].sky.style.translate = `${(mid * -26).toFixed(1)}px 0`;
+        if (arts[i].num) arts[i].num.style.translate = `${(mid * 36).toFixed(1)}px 0`;
+        if (arts[i].sign) arts[i].sign.style.translate = `${(mid * 10).toFixed(1)}px 0`;
       }
     });
     // Text only when it changes: each new text node is a style and layout change.
-    const n = String(Math.min(cards.length, 1 + Math.round(p * (cards.length - 1)))).padStart(2, '0');
-    if (count.textContent !== n) count.textContent = n;
+    syncActive(Math.min(cards.length - 1, Math.max(0, Math.round(p * (cards.length - 1)))));
   });
   // Phones scroll the rail natively; its offset is read before any writes.
   onRead(() => { if (!dist) railX = -rail.scrollLeft; });
@@ -541,8 +556,7 @@ function past(root) {
   });
   rail.addEventListener('scroll', () => {
     const i = Math.round(rail.scrollLeft / Math.max(1, rail.scrollWidth - rail.clientWidth) * (cards.length - 1));
-    const n = String(i + 1).padStart(2, '0');
-    if (count.textContent !== n) count.textContent = n;
+    syncActive(Math.min(cards.length - 1, Math.max(0, i)));
   }, { passive: true });
 }
 
@@ -724,7 +738,7 @@ function marquees(root) {
       if (!visible) return;
       const w = rowW() / 3;
       if (x === -1) x = -w;
-      v += (((hover ? 8 : 34) + Math.min(520, Math.abs(state.vy) * 0.45)) - v) * Math.min(1, dt * 4);
+      v += (((hover ? 0 : 34) + Math.min(520, Math.abs(state.vy) * 0.45)) - v) * Math.min(1, dt * 6);
       x += dir * v * dt;
       if (w > 0) { while (x <= -w) x += w; while (x > 0) x -= w; }
       trackEl.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`;
