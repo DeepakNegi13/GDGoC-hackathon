@@ -293,7 +293,9 @@ body.pv-on [data-to] {
 
 .pv-past {
   background:
-    linear-gradient(180deg, transparent 0%, rgba(30, 24, 18, .66) 14%, rgba(28, 23, 18, .62) 86%, transparent 100%);
+    radial-gradient(64% 46% at 50% 48%, rgba(124, 58, 237, .15), transparent 72%),
+    radial-gradient(50% 40% at 22% 54%, rgba(168, 85, 247, .10), transparent 72%),
+    linear-gradient(180deg, transparent 0%, rgba(18, 9, 32, .52) 20%, rgba(18, 9, 32, .48) 80%, transparent 100%);
 }
 
 .pv-legacy {
@@ -363,9 +365,13 @@ body.pv-on [data-to] {
   transform: translateX(-50%) scaleX(1);
 }
 
-/* No divider where the hero fades into About. */
+/* No divider where the hero fades into About, or where Crew / Past Events / Community blend together. */
 #about::before,
-#about::after {
+#about::after,
+#past::before,
+#past::after,
+#legacy::before,
+#legacy::after {
   content: none;
 }
 
@@ -3356,55 +3362,126 @@ body.pv-on [data-split].in .pv-ch {
   color: var(--lava);
 }
 
-/* ---------- Past events (handcrafted horizontal archive) ---------- */
+/* ---------- Past events (horizontal village in the End, scroll-driven) ---------- */
 .pv-past {
-  padding: clamp(76px, 11vh, 128px) 0 clamp(56px, 8vh, 92px);
+  padding: 0;
+  overflow-x: clip;
 }
 
 .pv-past-stage {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: clamp(18px, 2.8vh, 30px);
+  /* Laid out from the top with the ledge near the bottom of the screen, so the runner on it is always in view.
+     Tall screens keep the block within about 860px, centred. */
+  position: sticky;
+  top: 0;
+  justify-content: flex-start;
+  gap: clamp(12px, 2vh, 22px);
+  padding-top: max(calc(var(--bar) + 14px), calc((100vh - 860px) / 2));
+  padding-bottom: max(clamp(56px, 7.2vh, 74px), calc((100vh - 860px) / 2));
+  isolation: isolate;
+}
+
+.pv-past-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: transparent;
+  background-image: url("../../assets/echoes-bg.png");
+  background-image: image-set(url("../../assets/echoes-bg.webp") type("image/webp"), url("../../assets/echoes-bg.png") type("image/png"));
+  background-position: center 62%;
+  background-size: cover;
+  background-repeat: no-repeat;
+  filter: brightness(.92) saturate(1.12) contrast(1.06);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, transparent 3%, rgba(0, 0, 0, .45) 15%, #000 28%, #000 72%, rgba(0, 0, 0, .48) 86%, transparent 97%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, transparent 3%, rgba(0, 0, 0, .45) 15%, #000 28%, #000 72%, rgba(0, 0, 0, .48) 86%, transparent 97%, transparent 100%);
+}
+
+.pv-past-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 68% 48% at 50% 45%, rgba(18, 8, 34, .24), rgba(14, 7, 26, .42) 74%, rgba(10, 5, 20, .58) 100%),
+    linear-gradient(180deg, transparent 0%, rgba(16, 8, 28, .3) 22%, rgba(16, 8, 28, .12) 48%, rgba(16, 8, 28, .22) 74%, rgba(14, 8, 24, .36) 88%, transparent 100%);
+}
+
+@media (max-aspect-ratio: 4/5), (max-width: 760px) {
+  .pv-past-bg {
+    background-image: url("../../assets/echoes-mobile.png");
+    background-image: image-set(url("../../assets/echoes-mobile.webp") type("image/webp"), url("../../assets/echoes-mobile.png") type("image/png"));
+    background-position: center 46%;
+  }
 }
 
 .pv-past .pv-head {
   margin-bottom: 0;
 }
 
+.pv-past .pv-kicker {
+  color: #e9d5ff;
+}
+
+.pv-past .pv-kicker span {
+  color: #f3e8ff;
+}
+
+.pv-past .pv-kicker i {
+  background: linear-gradient(90deg, rgba(216, 180, 254, .9), transparent);
+}
+
+.pv-past .pv-h {
+  font-family: 'Pixelify Sans', 'Silkscreen', 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: clamp(32px, 4.5vw, 56px);
+  line-height: 1.04;
+  letter-spacing: -.015em;
+  background: linear-gradient(180deg, #ffffff 0%, #f5edff 62%, #d4beff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 3px 0 rgba(22, 8, 44, .95)) drop-shadow(0 0 22px rgba(192, 132, 252, .52));
+}
+
+.pv-past .pv-h .pv-ch {
+  background: linear-gradient(180deg, #ffffff 0%, #f5edff 62%, #d4beff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.pv-past .pv-sub {
+  color: #e9ddff;
+  text-shadow: 0 2px 14px rgba(10, 4, 22, .82);
+}
+
 .pv-past-rail {
   position: relative;
   flex: none;
   overflow: hidden;
-  padding: 18px 0 26px;
-  touch-action: pan-y;
+  padding: 16px 0 22px;
 }
 
-.pv-past-rail:focus-visible {
-  outline-offset: -4px;
-}
-
-/* Continuous village dirt & cobblestone street running beneath all 5 plots */
+/* Continuous End cobblestone & moss street beneath the village plots */
 .pv-past-rail::before {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 6px;
-  height: 22px;
+  bottom: 4px;
+  height: 20px;
   pointer-events: none;
   background:
-    repeating-linear-gradient(90deg, rgba(14, 10, 7, .28) 0 2px, transparent 2px 24px),
-    linear-gradient(180deg, #476435 0 4px, #35281c 4px 12px, #3d3f3a 12px 18px, #1d1a16 18px 22px);
-  border-top: 2px solid #233319;
-  opacity: .9;
+    repeating-linear-gradient(90deg, rgba(14, 6, 26, .42) 0 2px, transparent 2px 24px),
+    linear-gradient(180deg, rgba(216, 180, 254, .46) 0 2px, #3b2f50 2px 10px, #271e38 10px 16px, #140d20 16px 20px);
+  border-top: 1px solid rgba(233, 213, 255, .44);
+  box-shadow: 0 -6px 24px rgba(192, 132, 252, .28);
 }
 
 .pv-past-track {
   position: relative;
   display: flex;
   align-items: flex-end;
-  gap: clamp(24px, 3vw, 40px);
+  gap: clamp(22px, 2.8vw, 36px);
   margin: 0;
   padding: 0 var(--gut) 0 max(var(--gut), calc((100vw - var(--wrap)) / 2 + var(--gut)));
   list-style: none;
@@ -3412,10 +3489,10 @@ body.pv-on [data-split].in .pv-ch {
   will-change: transform;
 }
 
-/* Base village structure plot */
-.pv-bldg {
+/* Base village structure plot: transform still turns toward viewport center via sections.js */
+.pv-event.pv-bldg {
   position: relative;
-  width: clamp(286px, 28vw, 358px);
+  width: clamp(280px, 27.5vw, 352px);
   flex: none;
   display: flex;
   flex-direction: column;
@@ -3424,13 +3501,16 @@ body.pv-on [data-split].in .pv-ch {
   background: transparent;
   border: 0;
   box-shadow: none;
-  transition: transform .35s var(--ease);
+  /* sections.js turns the card towards the middle as the rail moves; no transform transition, which would restart every frame */
+  transform: perspective(1100px) rotateX(var(--rx, 0deg));
+  transition-property: filter;
 }
 
 .pv-bldg-sky {
   position: relative;
   z-index: 1;
-  padding: 14px 4px 0;
+  padding: 10px 6px 0;
+  margin-bottom: -3px;
   will-change: translate;
 }
 
@@ -3439,20 +3519,21 @@ body.pv-on [data-split].in .pv-ch {
   width: 100%;
   height: auto;
   image-rendering: pixelated;
-  filter: drop-shadow(0 6px 0 rgba(12, 9, 6, .45));
+  filter: brightness(1.24) saturate(1.18) drop-shadow(0 8px 18px rgba(8, 3, 18, .62));
 }
 
 .pv-bldg-num {
   position: absolute;
-  right: 8px;
+  right: 10px;
   top: 0;
-  font: 700 12px/1 var(--f-label);
+  font: 700 11px/1 var(--f-label);
   letter-spacing: .16em;
-  color: rgba(214, 198, 164, .55);
-  background: rgba(24, 21, 17, .82);
-  border: 1px solid rgba(112, 94, 68, .45);
-  padding: 4px 7px;
-  border-radius: 2px;
+  color: #f5ecff;
+  background: rgba(38, 20, 68, .9);
+  border: 1px solid rgba(216, 180, 254, .65);
+  padding: 4px 8px;
+  border-radius: 4px;
+  box-shadow: 0 0 16px rgba(168, 85, 247, .38);
   will-change: translate;
 }
 
@@ -3463,65 +3544,72 @@ body.pv-on [data-split].in .pv-ch {
   flex-direction: column;
   align-items: flex-start;
   padding: 16px 18px 18px;
-  border-radius: 3px;
-  border: 3px solid #2b1d12;
-  background-color: #251e18;
-  background-image:
-    repeating-conic-gradient(rgba(0, 0, 0, .06) 0% 25%, transparent 0% 50%),
-    repeating-linear-gradient(180deg, rgba(14, 9, 5, .24) 0 1px, transparent 1px 28px, rgba(255, 224, 182, .025) 28px 29px, transparent 29px 56px);
-  background-size: 8px 8px, 100% 56px;
+  border-radius: 8px;
+  border: 1.5px solid rgba(216, 180, 254, .56);
+  background: linear-gradient(170deg, rgba(52, 36, 80, .86), rgba(28, 18, 48, .92));
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   box-shadow:
-    inset 2px 2px 0 #5b3f28,
-    inset -2px -2px 0 #160f0a,
-    0 6px 0 #140e09,
-    0 14px 22px -12px rgba(0, 0, 0, .75);
-  transition: transform .35s var(--ease), box-shadow .35s var(--ease), border-color .3s;
+    inset 0 1px 0 rgba(255, 255, 255, .28),
+    0 12px 30px -8px rgba(0, 0, 0, .65);
+  transition: transform .3s var(--ease), box-shadow .35s var(--ease), border-color .3s;
   will-change: translate;
+}
+
+.pv-bldg-sign h3 {
+  color: #ffffff;
+}
+
+.pv-bldg-sign .pv-event-text {
+  color: rgba(244, 240, 255, .92);
+}
+
+.pv-bldg:hover .pv-bldg-sign,
+.pv-bldg.is-active .pv-bldg-sign {
+  transform: translateY(-2px);
 }
 
 .pv-bldg-base {
   position: relative;
   z-index: 1;
-  height: 16px;
-  margin: 0 8px;
-  border-radius: 0 0 2px 2px;
+  height: 14px;
+  margin: 0 10px;
+  border-radius: 0 0 4px 4px;
   background:
-    repeating-linear-gradient(90deg, rgba(12, 10, 8, .35) 0 2px, transparent 2px 22px),
-    linear-gradient(180deg, #4b4f48 0 6px, #353732 6px 13px, #1d1e1b 13px 16px);
-  border-inline: 2px solid #1b1c19;
-  border-bottom: 2px solid #121311;
+    repeating-linear-gradient(90deg, rgba(10, 5, 18, .4) 0 2px, transparent 2px 22px),
+    linear-gradient(180deg, #3c344d 0 5px, #251e31 5px 11px, #120d1b 11px 14px);
+  border-inline: 1px solid rgba(192, 132, 252, .24);
+  border-bottom: 2px solid #0b0712;
 }
 
 /* ---------- Structure 1: Fortified Castle Gate (HackSecure '26) ---------- */
 .pv-bldg--fortress {
-  width: clamp(326px, 34vw, 428px);
+  width: clamp(316px, 33vw, 412px);
 }
 
 .pv-bldg--fortress .pv-bldg-sky {
-  padding-top: 4px;
+  padding-top: 2px;
 }
 
 .pv-bldg--fortress .pv-bldg-sign {
-  border-color: #4a3721;
-  background-color: #292724;
-  background-image:
-    linear-gradient(rgba(14, 14, 13, .36) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(14, 14, 13, .28) 1px, transparent 1px);
-  background-size: 28px 14px;
+  border-color: rgba(255, 222, 134, .92);
+  background:
+    radial-gradient(95% 65% at 15% 0%, rgba(255, 214, 112, .34), transparent 68%),
+    radial-gradient(70% 50% at 25% 100%, rgba(251, 191, 36, .28), transparent 66%),
+    linear-gradient(170deg, rgba(56, 46, 70, .88), rgba(32, 24, 46, .92));
   box-shadow:
-    0 0 0 2px #171411,
-    inset 2px 2px 0 #686b64,
-    inset -2px -2px 0 #1c1d1b,
-    0 8px 0 #141210,
-    0 16px 26px -12px rgba(0, 0, 0, .82);
+    inset 0 1px 0 rgba(255, 242, 194, .55),
+    0 0 36px -3px rgba(251, 191, 36, .66),
+    0 14px 28px -10px rgba(0, 0, 0, .7);
 }
 
 .pv-bldg--fortress .pv-bldg-base {
-  height: 34px;
+  height: 22px;
   margin: 0 12px;
   background:
-    repeating-linear-gradient(90deg, rgba(15, 16, 14, .42) 0 2px, transparent 2px 28px),
-    linear-gradient(180deg, #565a54 0 10px, #414540 10px 22px, #2b2e2a 22px 34px);
+    repeating-linear-gradient(90deg, rgba(16, 12, 18, .45) 0 2px, transparent 2px 28px),
+    linear-gradient(180deg, #5d5b66 0 7px, #3b3944 7px 15px, #211f28 15px 22px);
+  border-inline-color: rgba(255, 200, 97, .35);
 }
 
 .pv-bldg--fortress .pv-bldg-gate,
@@ -3533,127 +3621,113 @@ body.pv-on [data-split].in .pv-ch {
 }
 
 .pv-bldg--fortress:hover .pv-bldg-gate,
-.pv-bldg--fortress:focus-within .pv-bldg-gate {
+.pv-bldg--fortress:focus-within .pv-bldg-gate,
+.pv-bldg--fortress.is-active .pv-bldg-gate {
   transform: translateY(-6px);
 }
 
 .pv-bldg--fortress:hover .pv-bldg-banner,
-.pv-bldg--fortress:focus-within .pv-bldg-banner {
+.pv-bldg--fortress:focus-within .pv-bldg-banner,
+.pv-bldg--fortress.is-active .pv-bldg-banner {
   animation: pv-sway 2.2s ease-in-out infinite;
 }
 
 /* ---------- Structure 2: Blacksmith Workshop (Hacktoberfest) ---------- */
-.pv-bldg--smith .pv-bldg-base {
-  height: 12px;
-}
-
 .pv-bldg--smith .pv-bldg-sign {
-  margin: 0 10px;
-  border-color: #2f1f12;
-  background-color: #2c2017;
+  margin: 0 8px;
+  border-color: rgba(255, 172, 102, .88);
+  background:
+    radial-gradient(95% 65% at 80% 0%, rgba(255, 146, 68, .34), transparent 66%),
+    radial-gradient(70% 50% at 50% 100%, rgba(249, 115, 22, .24), transparent 66%),
+    linear-gradient(170deg, rgba(84, 44, 28, .88), rgba(42, 20, 18, .92));
   box-shadow:
-    inset 2px 2px 0 #6b492e,
-    inset -2px -2px 0 #170f09,
-    0 6px 0 #140d08,
-    0 14px 20px -12px rgba(0, 0, 0, .78);
+    inset 0 1px 0 rgba(255, 224, 184, .48),
+    0 0 34px -3px rgba(255, 132, 52, .62),
+    0 12px 24px -10px rgba(0, 0, 0, .7);
 }
 
-/* Iron chains suspending the blacksmith oak signboard from the rafters */
-.pv-bldg--smith .pv-bldg-sign::before,
-.pv-bldg--smith .pv-bldg-sign::after {
-  content: "";
-  position: absolute;
-  top: -12px;
-  width: 4px;
-  height: 12px;
-  background: repeating-linear-gradient(180deg, #5a6066 0 3px, #1d2023 3px 5px);
+.pv-bldg--smith .pv-bldg-sign .pv-tier {
+  background: rgba(255, 122, 48, .18);
+  border-color: rgba(255, 148, 77, .48);
+  color: #fed7aa;
 }
 
-.pv-bldg--smith .pv-bldg-sign::before { left: 26px; }
-.pv-bldg--smith .pv-bldg-sign::after { right: 26px; }
+.pv-bldg--smith .pv-bldg-sign .pv-event-meta {
+  color: #fdba74;
+}
+
+.pv-bldg--smith .pv-bldg-sign .pv-event-stats li {
+  background: rgba(255, 122, 48, .15);
+  border-color: rgba(255, 152, 82, .45);
+  color: #ffedd5;
+}
 
 .pv-bldg--smith .pv-bldg-smoke {
-  transition: transform .6s var(--ease), opacity .5s;
+  animation: pv-smoke 2.4s ease-out infinite;
 }
 
-.pv-bldg--smith:hover .pv-bldg-smoke,
-.pv-bldg--smith:focus-within .pv-bldg-smoke {
-  animation: pv-smoke 1.8s ease-out infinite;
+.pv-bldg--smith .pv-bldg-forge {
+  animation: pv-hearth 1.3s ease-in-out infinite alternate;
 }
 
-.pv-bldg--smith:hover .pv-bldg-forge,
-.pv-bldg--smith:focus-within .pv-bldg-forge {
-  animation: pv-hearth 1.1s ease-in-out infinite alternate;
-}
-
-.pv-bldg--smith:hover .pv-bldg-sign,
-.pv-bldg--smith:focus-within .pv-bldg-sign {
-  transform: rotate(-0.6deg) translateY(-2px);
-}
-
-/* ---------- Structure 3: Village Gathering Square (Genesis) ---------- */
+/* ---------- Structure 3: Village Gathering Square (Genesis — Emerald Aurora) ---------- */
 .pv-bldg--square {
-  width: clamp(296px, 29vw, 366px);
+  width: clamp(290px, 28.5vw, 358px);
 }
 
 .pv-bldg--square .pv-bldg-sky {
-  padding-top: 22px;
+  padding-top: 14px;
 }
 
 .pv-bldg--square .pv-bldg-sign {
-  border-color: #415536;
-  background-color: #242920;
-  background-image:
-    repeating-conic-gradient(rgba(116, 146, 92, .05) 0% 25%, transparent 0% 50%),
-    linear-gradient(180deg, rgba(16, 20, 14, .22), transparent 36%);
-  background-size: 8px 8px, 100% 100%;
+  border-color: rgba(134, 239, 172, .92);
+  background:
+    radial-gradient(95% 68% at 50% 0%, rgba(52, 211, 153, .38), transparent 68%),
+    radial-gradient(78% 48% at 50% 100%, rgba(74, 222, 128, .3), transparent 65%),
+    linear-gradient(172deg, rgba(36, 108, 60, .86), rgba(18, 56, 34, .92));
   box-shadow:
-    inset 2px 2px 0 #5f7a4e,
-    inset -2px -2px 0 #171c14,
-    0 6px 0 #141812,
-    0 14px 20px -12px rgba(0, 0, 0, .72);
+    inset 0 1px 0 rgba(209, 250, 229, .58),
+    0 0 38px -3px rgba(52, 211, 153, .72),
+    0 14px 26px -10px rgba(0, 0, 0, .68);
+}
+
+.pv-bldg--square .pv-bldg-sign .pv-tier {
+  background: rgba(34, 197, 94, .2);
+  border-color: rgba(74, 222, 128, .55);
+  color: #bbf7d0;
+}
+
+.pv-bldg--square .pv-bldg-sign .pv-event-meta {
+  color: #86efac;
+}
+
+.pv-bldg--square .pv-bldg-sign .pv-event-stats li {
+  background: rgba(16, 185, 129, .18);
+  border-color: rgba(74, 222, 128, .48);
+  color: #dcfce7;
 }
 
 .pv-bldg--square .pv-bldg-base {
-  height: 22px;
-  margin: 0 2px;
+  height: 18px;
+  margin: 0 4px;
   background:
-    repeating-linear-gradient(90deg, rgba(18, 22, 16, .32) 0 2px, transparent 2px 32px),
-    linear-gradient(180deg, #4b683b 0 5px, #585b52 5px 14px, #3b3e37 14px 22px);
+    repeating-linear-gradient(90deg, rgba(12, 24, 16, .35) 0 2px, transparent 2px 32px),
+    linear-gradient(180deg, #4b7d42 0 5px, #494f47 5px 12px, #292e29 12px 18px);
+  border-inline-color: rgba(74, 222, 128, .35);
 }
 
-.pv-bldg--square .pv-bldg-foliage,
-.pv-bldg--square .pv-bldg-lantern {
-  transition: transform .4s var(--ease);
-  transform-box: fill-box;
-  transform-origin: center top;
-}
-
-.pv-bldg--square:hover .pv-bldg-foliage,
-.pv-bldg--square:focus-within .pv-bldg-foliage {
-  transform: translateY(-2px);
-}
-
-.pv-bldg--square:hover .pv-bldg-sign,
-.pv-bldg--square:focus-within .pv-bldg-sign {
-  transform: translateY(-3px);
-}
-
-/* ---------- Structure 4: Large Quest Noticeboard (Smart India Hackathon) ---------- */
+/* ---------- Structure 4: Illuminated Quest Noticeboard (Smart India Hackathon) ---------- */
 .pv-bldg--board .pv-bldg-sign {
   margin: 0 8px;
-  border: 4px solid #49301b;
-  background-color: #dfd0ae;
-  background-image:
-    repeating-linear-gradient(180deg, rgba(112, 84, 52, .08) 0 1px, transparent 1px 22px),
-    repeating-conic-gradient(rgba(112, 84, 52, .04) 0% 25%, transparent 0% 50%);
-  background-size: 100% 22px, 8px 8px;
+  border: 3px solid #8a5e39;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #fffaf0, #f3e2be);
   box-shadow:
-    0 0 0 2px #26180c,
-    inset 0 2px 0 #f2e6c8,
-    inset 0 -3px 0 #bfa97d,
-    0 6px 0 #1c1209,
-    0 14px 20px -12px rgba(0, 0, 0, .75);
+    0 0 0 2px #3c2411,
+    inset 0 2px 0 #ffffff,
+    inset 0 -3px 0 #d8c295,
+    0 0 34px -3px rgba(253, 218, 140, .65),
+    0 12px 24px -10px rgba(0, 0, 0, .68);
 }
 
 /* Red wax tacks in top corners of the parchment quest notice */
@@ -3663,8 +3737,8 @@ body.pv-on [data-split].in .pv-ch {
   inset: 7px;
   pointer-events: none;
   background:
-    linear-gradient(#8f2a20, #8f2a20) 0 0 / 5px 5px no-repeat,
-    linear-gradient(#8f2a20, #8f2a20) 100% 0 / 5px 5px no-repeat;
+    linear-gradient(#9f2e22, #9f2e22) 0 0 / 5px 5px no-repeat,
+    linear-gradient(#9f2e22, #9f2e22) 100% 0 / 5px 5px no-repeat;
 }
 
 .pv-bldg--board .pv-bldg-sign h3 {
@@ -3672,7 +3746,7 @@ body.pv-on [data-split].in .pv-ch {
 }
 
 .pv-bldg--board .pv-bldg-sign .pv-event-meta {
-  color: #6b3d1e;
+  color: #7c471e;
 }
 
 .pv-bldg--board .pv-bldg-sign .pv-event-text {
@@ -3680,62 +3754,67 @@ body.pv-on [data-split].in .pv-ch {
 }
 
 .pv-bldg--board .pv-bldg-sign .pv-tier {
-  background: #cbb68a;
-  border-color: #8c7146;
-  color: #3e2812;
+  background: #d4bf92;
+  border-color: #937649;
+  color: #3a230e;
 }
 
 .pv-bldg--board .pv-bldg-sign .pv-event-stats li {
-  background: #cbb68a;
-  border-color: #8c7146;
+  background: #d4bf92;
+  border-color: #937649;
   color: #2b1a0c;
   box-shadow: 0 2px 0 #8a7048;
 }
 
-/* Wooden deck stilts beneath the quest noticeboard */
 .pv-bldg--board .pv-bldg-base {
-  height: 32px;
+  height: 22px;
   margin: 0 18px;
   border: 0;
   background:
-    linear-gradient(90deg, #4b301b 0 10px, transparent 10px calc(100% - 10px), #4b301b calc(100% - 10px)),
-    linear-gradient(180deg, #6b4628 0 6px, transparent 6px 18px, #3c2615 18px 22px, transparent 22px);
+    linear-gradient(90deg, #54361f 0 10px, transparent 10px calc(100% - 10px), #54361f calc(100% - 10px)),
+    linear-gradient(180deg, #744d2d 0 6px, transparent 6px 14px, #422916 14px 18px, transparent 18px);
 }
 
-.pv-bldg--board:hover .pv-bldg-sign,
-.pv-bldg--board:focus-within .pv-bldg-sign {
-  transform: translateY(-3px) rotate(0.45deg);
-}
-
-/* ---------- Structure 5: Mysterious Underground Dungeon (Cryptex CTF) ---------- */
-.pv-bldg--dungeon {
-  margin-bottom: -8px;
-}
-
+/* ---------- Structure 5: Soul-Fire End Crypt (Cryptex CTF) ---------- */
 .pv-bldg--dungeon .pv-bldg-sky {
-  padding-top: 18px;
+  padding-top: 12px;
 }
 
 .pv-bldg--dungeon .pv-bldg-sign {
-  border-color: #2f3834;
-  background-color: #191d1b;
-  background-image:
-    linear-gradient(rgba(8, 10, 9, .45) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(8, 10, 9, .38) 1px, transparent 1px);
-  background-size: 24px 12px;
+  border-color: rgba(125, 240, 252, .88);
+  background:
+    radial-gradient(95% 65% at 50% 0%, rgba(79, 209, 197, .34), transparent 66%),
+    radial-gradient(72% 48% at 50% 100%, rgba(45, 212, 191, .26), transparent 65%),
+    linear-gradient(172deg, rgba(30, 74, 82, .88), rgba(16, 34, 48, .92));
   box-shadow:
-    inset 2px 2px 0 #42534a,
-    inset -2px -2px 0 #0d0f0e,
-    0 5px 0 #0b0d0c,
-    0 12px 20px -10px rgba(0, 0, 0, .85);
+    inset 0 1px 0 rgba(207, 250, 254, .52),
+    0 0 36px -3px rgba(79, 209, 197, .66),
+    0 12px 24px -10px rgba(0, 0, 0, .7);
+}
+
+.pv-bldg--dungeon .pv-bldg-sign .pv-tier {
+  background: rgba(45, 212, 191, .16);
+  border-color: rgba(79, 209, 197, .48);
+  color: #99f6e4;
+}
+
+.pv-bldg--dungeon .pv-bldg-sign .pv-event-meta {
+  color: #5eead4;
+}
+
+.pv-bldg--dungeon .pv-bldg-sign .pv-event-stats li {
+  background: rgba(45, 212, 191, .15);
+  border-color: rgba(79, 209, 197, .42);
+  color: #ccfbf1;
 }
 
 .pv-bldg--dungeon .pv-bldg-base {
   height: 12px;
-  margin: 0 4px;
+  margin: 0 6px;
   background:
-    repeating-linear-gradient(90deg, rgba(8, 10, 9, .45) 0 2px, transparent 2px 20px),
-    linear-gradient(180deg, #272b29 0 6px, #161817 6px 12px);
+    repeating-linear-gradient(90deg, rgba(8, 12, 14, .45) 0 2px, transparent 2px 20px),
+    linear-gradient(180deg, #2b3c3c 0 6px, #161f21 6px 12px);
+  border-inline-color: rgba(79, 209, 197, .3);
 }
 
 .pv-bldg--dungeon .pv-bldg-gate {
@@ -3743,19 +3822,18 @@ body.pv-on [data-split].in .pv-ch {
 }
 
 .pv-bldg--dungeon:hover .pv-bldg-gate,
-.pv-bldg--dungeon:focus-within .pv-bldg-gate {
+.pv-bldg--dungeon:focus-within .pv-bldg-gate,
+.pv-bldg--dungeon.is-active .pv-bldg-gate {
   transform: translateX(-5px);
 }
 
-.pv-bldg--dungeon:hover .pv-bldg-torch,
-.pv-bldg--dungeon:focus-within .pv-bldg-torch {
-  animation: pv-hearth .9s ease-in-out infinite alternate;
+.pv-bldg--dungeon .pv-bldg-torch {
+  animation: pv-hearth 1.1s ease-in-out infinite alternate;
 }
 
-/* Shared subtle village prop motion on hover */
-.pv-bldg:hover .pv-bldg-lantern,
-.pv-bldg:focus-within .pv-bldg-lantern {
-  animation: pv-sway 2s ease-in-out infinite;
+/* Shared subtle village prop motion */
+.pv-bldg .pv-bldg-lantern {
+  animation: pv-sway 2.8s ease-in-out infinite;
   transform-box: fill-box;
   transform-origin: center top;
 }
@@ -3767,43 +3845,40 @@ body.pv-on [data-split].in .pv-ch {
 }
 
 @keyframes pv-smoke {
-  0% { transform: translateY(0); opacity: .7; }
+  0% { transform: translateY(0); opacity: .75; }
   100% { transform: translateY(-6px); opacity: 0; }
 }
 
 @keyframes pv-hearth {
-  from { opacity: .85; filter: brightness(.95); }
+  from { opacity: .85; filter: brightness(.96); }
   to { opacity: 1; filter: brightness(1.18); }
 }
 
 .pv-ledge {
   position: relative;
   flex: none;
-  height: 10px;
-  margin: clamp(82px, 12vh, 132px) var(--gut) 0;
-  border-radius: 2px;
-  background:
-    repeating-linear-gradient(90deg, transparent 0 54px, rgba(16, 10, 6, .35) 54px 56px),
-    linear-gradient(180deg, #627d4d 0 2px, #7b5333 2px 4px, #4b321e 4px 8px, #2b1c10 8px 10px);
-  box-shadow: 0 4px 0 rgba(12, 9, 6, .55);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  height: 2px;
+  margin: auto var(--gut) 0;
+  background: linear-gradient(90deg, transparent, rgba(192, 132, 252, .85) 15%, rgba(255, 198, 92, .85) 85%, transparent);
+  box-shadow: 0 0 18px rgba(168, 85, 247, .65);
 }
 
 /* Height is the room between the cards and the ledge (sections.js sets --run-h). */
 .pv-slot-past {
   position: absolute;
   left: 18%;
-  bottom: 9px;
+  bottom: 0;
   width: 160px;
-  height: var(--run-h, 132px);
+  height: var(--run-h, 150px);
 }
 
 .pv-past-foot {
+  position: absolute;
+  left: max(var(--gut), calc((100vw - var(--wrap)) / 2 + var(--gut)));
+  bottom: clamp(18px, 2.8vh, 28px);
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 14px 20px;
+  gap: 14px;
 }
 
 .pv-past-count {
@@ -3814,7 +3889,7 @@ body.pv-on [data-split].in .pv-ch {
 }
 
 .pv-past-count b {
-  font: 700 22px/1 var(--f-label);
+  font: 700 24px/1 var(--f-pixel);
   color: var(--gold);
 }
 
@@ -3826,71 +3901,19 @@ body.pv-on [data-split].in .pv-ch {
 
 .pv-past-pips i {
   display: block;
-  width: 9px;
-  height: 9px;
-  border-radius: 1px;
-  background: #27221b;
-  border: 1px solid #493f31;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: rgba(192, 132, 252, .22);
+  border: 1px solid rgba(192, 132, 252, .38);
   transition: background-color .2s, border-color .2s, transform .2s;
 }
 
 .pv-past-pips i.is-active {
-  background: #a5b88a;
-  border-color: #d6c396;
-  transform: scale(1.15);
-}
-
-.pv-past-ctrl {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-left: auto;
-}
-
-.pv-past-hint {
-  font: 400 11px/1.2 var(--f-label);
-  letter-spacing: .1em;
-  text-transform: uppercase;
-  color: #8f8474;
-}
-
-.pv-past-hint-touch {
-  display: none;
-}
-
-.pv-past-btns {
-  display: flex;
-  gap: 6px;
-}
-
-.pv-past-btn {
-  width: 34px;
-  height: 32px;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  border-radius: 3px;
-  border: 2px solid #23180f;
-  background: #2e2319;
-  color: #dfd0ad;
-  font: 700 18px/1 var(--f-label);
-  box-shadow: inset 1px 1px 0 #5b412b, inset -1px -1px 0 #17100a, 0 2px 0 #120d08;
-  transition: background-color .15s, color .15s, opacity .15s;
-}
-
-.pv-past-btn:hover:not(:disabled) {
-  background: #3b2d20;
-  color: #f4e9cf;
-}
-
-.pv-past-btn:active:not(:disabled) {
-  transform: translateY(1px);
-  box-shadow: inset 1px 1px 0 #4d3724, 0 1px 0 #120d08;
-}
-
-.pv-past-btn:disabled {
-  opacity: .38;
-  cursor: default;
+  background: var(--gold);
+  border-color: #fde68a;
+  box-shadow: 0 0 8px rgba(255, 200, 97, .65);
+  transform: scale(1.2);
 }
 
 /* ---------- Tracks fan ---------- */
@@ -4907,14 +4930,48 @@ body.pv-on [data-split].in .pv-ch {
   }
 }
 
-/* Touch screens, narrow viewports, reduced motion, and short landscape: native horizontal swipe. */
-@media (max-width: 899px), (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce), (max-height: 500px) and (orientation: landscape) {
+/* Phones and tablets: the rail still follows the page scroll, with narrower structures. */
+@media (max-width: 899px) {
+  .pv-past-track {
+    padding: 0 var(--gut);
+  }
+
+  .pv-event.pv-bldg {
+    width: min(74vw, 314px);
+  }
+
+  .pv-bldg-svg {
+    max-height: 82px;
+  }
+
+  .pv-bldg-sign {
+    padding: 13px 14px 15px;
+  }
+
+  .pv-past-stage {
+    gap: clamp(10px, 1.8vh, 16px);
+  }
+}
+
+/* Short landscape screens only: the past-events rail becomes a native swipe row. Elsewhere it is driven by the page scroll. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .pv-past {
+    height: auto !important;
+  }
+
+  .pv-past-stage {
+    position: relative;
+    height: auto;
+    padding: clamp(84px, 13vh, 150px) 0 40px;
+    overflow: visible;
+  }
+
   .pv-past-rail {
     overflow-x: auto;
-    scroll-snap-type: x proximity;
+    scroll-snap-type: x mandatory;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
-    touch-action: pan-x pan-y;
+    padding-bottom: 18px;
   }
 
   .pv-past-rail::-webkit-scrollbar {
@@ -4922,64 +4979,24 @@ body.pv-on [data-split].in .pv-ch {
   }
 
   .pv-past-track {
+    padding: 0 var(--gut);
     transform: none !important;
   }
 
-  .pv-event {
+  .pv-event.pv-bldg {
+    width: min(78vw, 336px);
     scroll-snap-align: center;
-  }
-
-  .pv-past-hint-mouse {
-    display: none;
-  }
-
-  .pv-past-hint-touch {
-    display: inline;
-  }
-}
-
-/* Phones and tablets: narrower cards and tighter spacing. */
-@media (max-width: 899px) {
-  .pv-past-track {
-    padding: 0 var(--gut);
-  }
-
-  .pv-bldg {
-    width: min(78vw, 332px);
-  }
-
-  .pv-bldg--fortress {
-    width: min(84vw, 360px);
-  }
-
-  .pv-bldg-sign {
-    padding: 14px 15px 16px;
-  }
-
-  .pv-past-stage {
-    gap: clamp(12px, 2vh, 22px);
+    transform: none;
   }
 
   .pv-ledge {
-    margin-top: clamp(74px, 11vh, 108px);
-  }
-}
-
-@media (max-height: 500px) and (orientation: landscape) {
-  .pv-past {
-    padding: clamp(64px, 10vh, 100px) 0 40px;
+    margin-top: 90px;
   }
 
-  .pv-bldg {
-    width: min(76vw, 330px);
-  }
-
-  .pv-bldg--fortress {
-    width: min(82vw, 360px);
-  }
-
-  .pv-ledge {
-    margin-top: 76px;
+  .pv-past-foot {
+    position: static;
+    margin: 16px var(--gut) 0;
+    justify-content: flex-end;
   }
 }
 
@@ -5553,39 +5570,55 @@ body.pv-on [data-split].in .pv-ch {
   }
 }
 
-/* ---------- Past events: village plaque typography & featured fortress ---------- */
+/* ---------- Past events: village plaque typography & badges ---------- */
 .pv-bldg>* {
   max-width: 100%;
 }
 
 .pv-bldg .pv-tier {
   margin: 0 0 8px;
-  border-radius: 2px;
-  background: #263022;
-  border-color: #4f6344;
-  color: #b7cba2;
+  border-radius: 4px;
+  background: rgba(168, 85, 247, .16);
+  border-color: rgba(192, 132, 252, .45);
+  color: #e9d5ff;
 }
 
 .pv-bldg h3 {
-  margin: 0 0 4px;
-  font: 700 18px/1.25 var(--f-pixel);
+  margin: 0 0 6px;
+  font: 700 18.5px/1.25 var(--f-pixel);
   letter-spacing: -.01em;
-  color: var(--text);
+  color: #ffffff;
 }
 
 .pv-bldg .pv-event-meta {
-  margin: -2px 0 8px;
-  font: 500 11px/1.4 var(--f-label);
-  letter-spacing: .1em;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0 0 8px;
+  font: 500 11px/1.3 var(--f-label);
+  letter-spacing: .08em;
   text-transform: uppercase;
-  color: #9cb089;
+  color: #d8b4fe;
+}
+
+.pv-bldg .pv-event-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.pv-bldg .pv-event-meta svg {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  opacity: .85;
 }
 
 .pv-bldg .pv-event-text {
   margin: 0;
   font-size: 13.5px;
-  line-height: 1.52;
-  color: var(--muted);
+  line-height: 1.5;
+  color: #d6d3e3;
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
@@ -5602,23 +5635,26 @@ body.pv-on [data-split].in .pv-ch {
 }
 
 .pv-event-stats li {
-  padding: 4px 8px;
-  border-radius: 2px;
+  padding: 5px 10px;
+  border-radius: 6px;
   font: 600 11.5px/1.2 var(--f-body);
-  color: #d6c396;
-  background: #1d201a;
-  border: 1px solid #494e40;
-  box-shadow: 0 2px 0 #121410;
+  color: #fde68a;
+  background: rgba(255, 200, 97, .12);
+  border: 1px solid rgba(255, 200, 97, .38);
 }
 
 .pv-bldg--fortress .pv-tier {
-  background: #332719;
-  border-color: #705532;
-  color: #dec187;
+  background: rgba(255, 200, 97, .16);
+  border-color: rgba(255, 200, 97, .5);
+  color: #fde68a;
 }
 
 .pv-bldg--fortress h3 {
-  font-size: clamp(21px, 2.1vw, 25px);
+  font-size: clamp(20px, 2.05vw, 25px);
+}
+
+.pv-bldg--fortress .pv-event-meta {
+  color: #fcd34d;
 }
 
 .pv-bldg--fortress .pv-event-text {
@@ -5630,18 +5666,37 @@ body.pv-on [data-split].in .pv-ch {
   left: 10px;
   top: 0;
   z-index: 3;
-  padding: 5px 9px;
-  border-radius: 2px;
+  padding: 5px 10px;
+  border-radius: 6px;
   font: 700 10px/1 var(--f-label);
   letter-spacing: .16em;
   text-transform: uppercase;
-  color: #1a1107;
-  background: #b58c49;
-  border: 2px solid #2b1c0c;
-  box-shadow:
-    inset 1px 1px 0 #e2c489,
-    inset -1px -1px 0 #795927,
-    0 2px 0 #171008;
+  color: #1a0d04;
+  background: linear-gradient(90deg, #fde68a, #f59e0b);
+  box-shadow: 0 0 14px rgba(245, 158, 11, .55);
+}
+
+.pv-event-boss::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 2px solid rgba(255, 200, 97, .7);
+  pointer-events: none;
+  animation: pv-boss 2.2s ease-out infinite;
+}
+
+@keyframes pv-boss {
+  0% {
+    transform: scale(1);
+    opacity: .9;
+  }
+
+  70%,
+  100% {
+    transform: scale(1.35, 1.9);
+    opacity: 0;
+  }
 }
 
 /* ---------- Our community ---------- */
@@ -5803,56 +5858,128 @@ body.pv-on [data-split].in .pv-ch {
   margin-top: 0;
 }
 
-/* Partner rows: monogram badge + name, two rows drifting in opposite directions. */
+/* Partner rows: clean brand logos only, two rows drifting in opposite directions; hover reveals brand name. */
 .pv-marquee {
+  position: relative;
+  z-index: 1;
   overflow: hidden;
-  padding: 6px 0;
+  padding: 40px 0 12px;
+  margin-top: -30px;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
   mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
 }
 
 .pv-marquee+.pv-marquee {
-  margin-top: 6px;
+  margin-top: -22px;
+}
+
+.pv-marquee:hover,
+.pv-marquee:focus-within {
+  z-index: 4;
 }
 
 .pv-marquee-track {
   display: flex;
-  gap: 12px;
+  align-items: center;
+  gap: 14px;
   width: max-content;
-  padding: 0 6px;
+  padding: 0 8px;
   will-change: transform;
 }
 
 .pv-backer {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  padding: 10px 18px 10px 10px;
+  justify-content: center;
+  min-width: 78px;
+  height: 58px;
+  padding: 10px 18px;
   border-radius: 14px;
-  white-space: nowrap;
-  font: 600 15px/1 var(--f-body);
-  color: var(--text);
-  background: linear-gradient(160deg, rgba(40, 24, 18, .9), rgba(31, 35, 29, .96));
+  background: linear-gradient(160deg, rgba(32, 34, 30, .92), rgba(18, 22, 19, .96));
   border: 1px solid var(--line);
-  transition: border-color .3s, translate .4s var(--ease), box-shadow .3s;
+  cursor: pointer;
+  transition: border-color .28s, translate .35s var(--ease), box-shadow .3s, background-color .28s;
 }
 
-.pv-backer b {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 11px;
-  font: 700 14px/1 var(--f-pixel);
-  color: #fff;
-  background: linear-gradient(135deg, hsl(var(--h) 70% 58%), hsl(calc(var(--h) + 40) 75% 38%));
-  box-shadow: 0 0 18px -6px hsl(var(--h) 80% 55%);
+.pv-backer-logo {
+  display: block;
+  width: auto;
+  height: 32px;
+  max-width: 96px;
+  object-fit: contain;
+  pointer-events: none;
+  transition: transform .3s var(--ease), filter .3s;
 }
 
-.pv-backer:hover {
-  border-color: var(--line2);
+.pv-backer-logo.is-wide {
+  height: 26px;
+  max-width: 146px;
+}
+
+.pv-backer::after {
+  content: attr(data-name);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 10px);
+  z-index: 6;
+  padding: 6px 11px;
+  border-radius: 8px;
+  white-space: nowrap;
+  pointer-events: none;
+  font: 600 12px/1 var(--f-label);
+  letter-spacing: .04em;
+  color: #f8fafc;
+  background: rgba(14, 17, 15, .96);
+  border: 1px solid rgba(173, 191, 150, .48);
+  box-shadow: 0 10px 24px -6px rgba(0, 0, 0, .85), 0 0 16px -6px rgba(173, 191, 150, .35);
+  opacity: 0;
+  transform: translate3d(-50%, 6px, 0) scale(.96);
+  transition: opacity .2s var(--ease), transform .24s var(--ease);
+}
+
+.pv-backer::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 5px);
+  z-index: 6;
+  width: 8px;
+  height: 8px;
+  pointer-events: none;
+  background: rgba(14, 17, 15, .96);
+  border-right: 1px solid rgba(173, 191, 150, .48);
+  border-bottom: 1px solid rgba(173, 191, 150, .48);
+  opacity: 0;
+  transform: translate3d(-50%, 6px, 0) rotate(45deg);
+  transition: opacity .2s var(--ease), transform .24s var(--ease);
+}
+
+.pv-backer:hover,
+.pv-backer:focus-visible {
+  z-index: 5;
+  outline: none;
+  border-color: var(--soul);
+  background: linear-gradient(160deg, rgba(44, 48, 42, .96), rgba(22, 27, 24, .98));
   translate: 0 -3px;
-  box-shadow: 0 16px 30px -18px rgba(255, 90, 31, .6);
+  box-shadow: 0 16px 30px -16px rgba(173, 191, 150, .55);
+}
+
+.pv-backer:hover .pv-backer-logo,
+.pv-backer:focus-visible .pv-backer-logo {
+  transform: scale(1.06);
+}
+
+.pv-backer:hover::after,
+.pv-backer:focus-visible::after {
+  opacity: 1;
+  transform: translate3d(-50%, 0, 0) scale(1);
+}
+
+.pv-backer:hover::before,
+.pv-backer:focus-visible::before {
+  opacity: 1;
+  transform: translate3d(-50%, 0, 0) rotate(45deg);
 }
 
 @media (max-width: 1080px) {
@@ -5868,27 +5995,19 @@ body.pv-on [data-split].in .pv-ch {
 
 @media (max-width: 760px) {
   .pv-bldg--fortress {
-    width: min(86vw, 356px);
+    width: min(82vw, 330px);
   }
 
   .pv-bldg .pv-event-text {
-    -webkit-line-clamp: 3;
+    -webkit-line-clamp: 2;
   }
 
   .pv-bldg--fortress .pv-event-text {
-    -webkit-line-clamp: 4;
+    -webkit-line-clamp: 3;
   }
 
   .pv-event-stats {
     margin-top: 10px;
-  }
-
-  .pv-past-foot {
-    gap: 10px 14px;
-  }
-
-  .pv-past-hint {
-    display: none;
   }
 
   .pv-legacy-icon {
@@ -5909,14 +6028,18 @@ body.pv-on [data-split].in .pv-ch {
   }
 }
 
-/* Short desktop screens: compact village header and plaques leave room for the runner on the ledge. */
-@media (max-height: 780px) and (min-width: 900px) {
-  .pv-past .pv-sub {
-    display: none;
+/* Short desktop screens: a more compact heading and structures leave room for the runner on the ledge. */
+@media (max-height: 820px) and (min-width: 900px) {
+  .pv-past .pv-h {
+    font-size: clamp(28px, 3.6vw, 44px);
   }
 
-  .pv-past .pv-h {
-    font-size: clamp(30px, 3.6vw, 44px);
+  .pv-bldg-sky {
+    padding-top: 2px;
+  }
+
+  .pv-bldg-svg {
+    max-height: 88px;
   }
 
   .pv-bldg-sign {
@@ -5924,17 +6047,35 @@ body.pv-on [data-split].in .pv-ch {
   }
 
   .pv-bldg .pv-event-text {
-    -webkit-line-clamp: 2;
+    -webkit-line-clamp: 3;
   }
 
   .pv-event-stats {
-    margin-top: 10px;
+    margin-top: 8px;
+  }
+}
+
+@media (max-height: 740px) and (min-width: 900px) {
+  .pv-past .pv-sub {
+    display: none;
+  }
+
+  .pv-bldg-svg {
+    max-height: 74px;
+  }
+
+  .pv-bldg .pv-event-text {
+    -webkit-line-clamp: 2;
   }
 }
 
 @media (max-height: 700px) and (max-width: 899px) {
   .pv-past .pv-sub {
     display: none;
+  }
+
+  .pv-bldg-svg {
+    max-height: 68px;
   }
 
   .pv-bldg .pv-event-text {

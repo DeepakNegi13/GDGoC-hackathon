@@ -1,7 +1,7 @@
 // Scroll choreography for each page-view section, and the signals the mascot
 // reads (which side the active timeline card is on, how fast the past-events
 // rail moves, the void's progress).
-import { track, onFrame, onRead, state, reduced, goTo, measure, kick } from './scroll.js';
+import { track, onFrame, onRead, state, reduced, goTo, measure } from './scroll.js';
 import { portrait, countUp, setText } from './fx.js';
 import { ALIASES } from './data.js';
 
@@ -450,199 +450,89 @@ function crew(root) {
   strip.addEventListener('pointercancel', end);
 }
 
-// ---------- Past events: pointer-driven horizontal archive (desktop) & swipe (touch) ----------
+// ---------- Past events: vertical scroll drives a horizontal rail (wide screens) ----------
 function past(root) {
   const sec = $('.pv-past', root);
   if (!sec) return;
   const rail = $('.pv-past-rail', sec), list = $('.pv-past-track', sec), count = $('.pv-past-count b', sec);
   const cards = $$('.pv-event', sec);
   const pips = $$('.pv-past-pips i', sec);
-  const prevBtn = $('.pv-past-btn[data-past-dir="-1"]', sec);
-  const nextBtn = $('.pv-past-btn[data-past-dir="1"]', sec);
   const ledge = $('.pv-ledge', sec), runSlot = $('.pv-slot-past', sec);
-  const fineHover = matchMedia('(min-width: 900px) and (hover: hover) and (pointer: fine)');
-  const canHoverRail = () => !reduced && !flat() && fineHover.matches;
-
-  let hoverMode = canHoverRail();
-  let dist = 0, lastX = 0, tx = 0, targetTx = 0, drawnTx = NaN, railX = 0, railLeft = 0;
-  let lastPtrX = null, touchDrag = null, activeIdx = -1, lastP = -1;
+  let dist = 0, lastX = 0, tx = 0, railX = 0, listLeft = 0, activeIdx = -1;
+  // Card centres along the rail, measured on resize.
   let centres = [];
   const shown = cards.map(() => NaN);
-  const layers = cards.map(c => ({
+  const arts = cards.map(c => ({
     sky: $('.pv-bldg-sky', c),
     num: $('.pv-bldg-num', c),
     sign: $('.pv-bldg-sign', c),
   }));
-
+  const syncActive = idx => {
+    if (idx === activeIdx) return;
+    activeIdx = idx;
+    const n = String(idx + 1).padStart(2, '0');
+    if (count && count.textContent !== n) count.textContent = n;
+    cards.forEach((c, i) => c.classList.toggle('is-active', i === idx));
+    pips.forEach((pip, i) => pip.classList.toggle('is-active', i === idx));
+  };
   const unturn = () => cards.forEach((c, i) => {
     shown[i] = NaN; c.style.transform = '';
-    if (layers[i].sky) layers[i].sky.style.translate = '';
-    if (layers[i].num) layers[i].num.style.translate = '';
-    if (layers[i].sign) layers[i].sign.style.translate = '';
+    if (arts[i].sky) arts[i].sky.style.translate = '';
+    if (arts[i].num) arts[i].num.style.translate = '';
+    if (arts[i].sign) arts[i].sign.style.translate = '';
   });
-
-  const syncVisuals = offsetX => {
-    const p = dist > 0 ? clamp(-offsetX / dist, 0, 1) : 0;
-    const idx = Math.min(cards.length - 1, Math.max(0, Math.round(p * (cards.length - 1))));
-    if (idx !== activeIdx) {
-      activeIdx = idx;
-      const n = String(idx + 1).padStart(2, '0');
-      if (count && count.textContent !== n) count.textContent = n;
-      pips.forEach((pip, i) => pip.classList.toggle('is-active', i === idx));
-      cards.forEach((c, i) => c.classList.toggle('is-active', i === idx));
-    }
-    if (Math.abs(p - lastP) > 0.002 || lastP < 0) {
-      lastP = p;
-      if (prevBtn) prevBtn.disabled = dist <= 0 || p <= 0.005;
-      if (nextBtn) nextBtn.disabled = dist <= 0 || p >= 0.995;
-    }
-    if (reduced || flat()) return;
-    const depth = hoverMode ? 1 : 0.55;
-    for (let i = 0; i < cards.length; i++) {
-      const mid = (railLeft + offsetX + (centres[i] || 0)) / Math.max(1, state.vw) - 0.5;
-      if (Number.isNaN(shown[i]) || Math.abs(mid - shown[i]) > 0.002) {
-        shown[i] = mid;
-        // Multi-plane village depth: roofs/towers sit slightly back while plaques sit forward.
-        if (layers[i].sky) layers[i].sky.style.translate = `${(mid * -16 * depth).toFixed(1)}px 0`;
-        if (layers[i].num) layers[i].num.style.translate = `${(mid * 20 * depth).toFixed(1)}px 0`;
-        if (layers[i].sign) layers[i].sign.style.translate = `${(mid * 6 * depth).toFixed(1)}px 0`;
-      }
-    }
-  };
-
   // The runner on the ledge gets the room between the cards and the ledge.
   const fit = () => {
-    if (!ledge) return;
     const room = ledge.getBoundingClientRect().top - rail.getBoundingClientRect().bottom - 12;
-    runSlot?.style.setProperty('--run-h', `${Math.round(clamp(room, 64, 150))}px`);
+    const cap = state.vw < 760 ? 114 : 158;
+    runSlot?.style.setProperty('--run-h', `${Math.round(clamp(room, 72, cap))}px`);
   };
-
   let railOn = false;
   new IntersectionObserver(([e]) => { railOn = e.isIntersecting; }).observe(sec);
-
   const size = () => {
     fit();
-    hoverMode = canHoverRail();
-    sec.style.height = '';
-    railLeft = rail.getBoundingClientRect().left;
-    centres = cards.map(c => c.offsetLeft + c.offsetWidth / 2);
-    if (hoverMode) {
-      if (rail.scrollLeft) rail.scrollLeft = 0;
-      dist = Math.max(0, list.scrollWidth - rail.clientWidth);
-      targetTx = clamp(targetTx, -dist, 0);
-      tx = clamp(tx, -dist, 0);
-      drawnTx = tx;
-      list.style.transform = `translate3d(${tx.toFixed(1)}px,0,0)`;
-      syncVisuals(tx);
-    } else {
-      dist = Math.max(0, rail.scrollWidth - rail.clientWidth);
-      tx = 0; targetTx = 0; drawnTx = NaN; lastPtrX = null;
-      list.style.transform = '';
-      if (reduced || flat()) unturn();
-      syncVisuals(-rail.scrollLeft);
-    }
+    if (flat() || reduced) { sec.style.height = ''; list.style.transform = ''; dist = 0; unturn(); syncActive(0); return; }
+    dist = Math.max(0, list.scrollWidth - rail.clientWidth);
+    sec.style.height = `${state.vh + dist * 1.15}px`;
+    const lr = list.getBoundingClientRect();
+    listLeft = lr.left - tx;
+    centres = cards.map(c => { const r = c.getBoundingClientRect(); return r.left - lr.left + r.width / 2; });
     measure();
   };
   addEventListener('resize', size);
   addEventListener('load', size);
-  fineHover.addEventListener?.('change', size);
   setTimeout(size, 0);
-
-  // Pointer movement over the Past Events section pans the cards horizontally:
-  // moving right -> left shifts cards right -> left; left -> right reverses it.
-  sec.addEventListener('pointerenter', e => {
-    if (hoverMode && e.pointerType === 'mouse') lastPtrX = e.clientX;
-  });
-  sec.addEventListener('pointerleave', () => { lastPtrX = null; });
-  sec.addEventListener('pointermove', e => {
-    if (!hoverMode || !dist || e.pointerType !== 'mouse' || touchDrag) return;
-    if (lastPtrX === null) { lastPtrX = e.clientX; return; }
-    const dx = clamp(e.clientX - lastPtrX, -120, 120);
-    lastPtrX = e.clientX;
-    if (!dx) return;
-    const railW = Math.max(320, rail.clientWidth || state.vw);
-    const gain = Math.max(1.35, dist / (railW * 0.58));
-    targetTx = clamp(targetTx + dx * gain, -dist, 0);
-    kick();
-  }, { passive: true });
-
-  // Horizontal trackpad swipe (never intercepts vertical page scrolling).
-  rail.addEventListener('wheel', e => {
-    if (!hoverMode || !dist) return;
-    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || Math.abs(e.deltaX) < 1) return;
-    const next = clamp(targetTx - e.deltaX, -dist, 0);
-    if (next !== targetTx) {
-      e.preventDefault();
-      targetTx = next;
-      kick();
-    }
-  }, { passive: false });
-
-  // Horizontal touch swipe support on hybrid touch-capable laptops.
-  rail.addEventListener('touchstart', e => {
-    if (!hoverMode || !dist || e.touches.length !== 1) return;
-    touchDrag = { x: e.touches[0].clientX, y: e.touches[0].clientY, startTx: targetTx, lock: 0 };
-  }, { passive: true });
-  rail.addEventListener('touchmove', e => {
-    if (!touchDrag || !hoverMode || e.touches.length !== 1) return;
-    const dx = e.touches[0].clientX - touchDrag.x;
-    const dy = e.touches[0].clientY - touchDrag.y;
-    if (!touchDrag.lock && Math.hypot(dx, dy) > 8) touchDrag.lock = Math.abs(dx) > Math.abs(dy) ? 1 : -1;
-    if (touchDrag.lock === 1) {
-      targetTx = clamp(touchDrag.startTx + dx * 1.15, -dist, 0);
-      kick();
-    }
-  }, { passive: true });
-  const endTouch = () => { touchDrag = null; };
-  rail.addEventListener('touchend', endTouch, { passive: true });
-  rail.addEventListener('touchcancel', endTouch, { passive: true });
-
-  const stepTo = idx => {
+  track(sec, p => {
     if (!dist) return;
-    const targetIdx = Math.min(cards.length - 1, Math.max(0, idx));
-    const offset = targetIdx === 0 ? 0 : targetIdx === cards.length - 1 ? -dist
-      : clamp(-(centres[targetIdx] - (rail.clientWidth || state.vw) / 2), -dist, 0);
-    if (hoverMode) {
-      targetTx = offset;
-      kick();
-    } else {
-      rail.scrollTo({ left: -offset, behavior: reduced ? 'auto' : 'smooth' });
-    }
-  };
-  prevBtn?.addEventListener('click', () => stepTo(activeIdx - 1));
-  nextBtn?.addEventListener('click', () => stepTo(activeIdx + 1));
-  sec.addEventListener('keydown', e => {
-    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-    e.preventDefault();
-    stepTo(activeIdx + (e.key === 'ArrowRight' ? 1 : -1));
+    tx = -dist * p;
+    list.style.transform = `translate3d(${tx.toFixed(1)}px,0,0)`;
+    // Where each card is on screen, from the cached centres (no layout reads).
+    cards.forEach((c, i) => {
+      const mid = (listLeft + tx + (centres[i] || 0)) / state.vw - 0.5;
+      if (Number.isNaN(shown[i]) || Math.abs(mid - shown[i]) > 0.002) {
+        shown[i] = mid;
+        // The village plot turns towards the middle; its roofline/num/plaque move at distinct depths.
+        c.style.transform = `perspective(1100px) rotateY(${(mid * -8).toFixed(2)}deg) rotateX(var(--rx, 0deg))`;
+        if (arts[i].sky) arts[i].sky.style.translate = `${(mid * -26).toFixed(1)}px 0`;
+        if (arts[i].num) arts[i].num.style.translate = `${(mid * 36).toFixed(1)}px 0`;
+        if (arts[i].sign) arts[i].sign.style.translate = `${(mid * 10).toFixed(1)}px 0`;
+      }
+    });
+    // Text only when it changes: each new text node is a style and layout change.
+    syncActive(Math.min(cards.length - 1, Math.max(0, Math.round(p * (cards.length - 1)))));
   });
-
-  // Phones and touch screens scroll the rail natively; offset is read before writes.
-  onRead(() => { if (!hoverMode) railX = -rail.scrollLeft; });
+  // Phones scroll the rail natively; its offset is read before any writes.
+  onRead(() => { if (!dist) railX = -rail.scrollLeft; });
   onFrame(dt => {
-    if (hoverMode && dist > 0) {
-      const diff = targetTx - tx;
-      if (Math.abs(diff) > 0.06) {
-        tx += diff * (1 - Math.exp(-dt * 11));
-      } else if (tx !== targetTx) {
-        tx = targetTx;
-      }
-      if (Number.isNaN(drawnTx) || Math.abs(tx - drawnTx) > 0.05) {
-        drawnTx = tx;
-        list.style.transform = `translate3d(${tx.toFixed(1)}px,0,0)`;
-        syncVisuals(tx);
-      }
-    }
     if (!railOn && Math.abs(signals.railV) < 1) return;
-    const x = hoverMode ? tx : railX;
+    const x = dist ? tx : railX;
     const v = (x - lastX) / Math.max(dt, 0.001);
     lastX = x;
     signals.railV += (v - signals.railV) * Math.min(1, dt * 8);
   });
   rail.addEventListener('scroll', () => {
-    if (hoverMode) return;
-    railX = -rail.scrollLeft;
-    syncVisuals(railX);
+    const i = Math.round(rail.scrollLeft / Math.max(1, rail.scrollWidth - rail.clientWidth) * (cards.length - 1));
+    syncActive(Math.min(cards.length - 1, Math.max(0, i)));
   }, { passive: true });
 }
 
@@ -813,7 +703,7 @@ function marquees(root) {
       if (!visible) return;
       const w = rowW() / 3;
       if (x === -1) x = -w;
-      v += (((hover ? 8 : 34) + Math.min(520, Math.abs(state.vy) * 0.45)) - v) * Math.min(1, dt * 4);
+      v += (((hover ? 0 : 34) + Math.min(520, Math.abs(state.vy) * 0.45)) - v) * Math.min(1, dt * 6);
       x += dir * v * dt;
       if (w > 0) { while (x <= -w) x += w; while (x > 0) x -= w; }
       trackEl.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`;
@@ -824,7 +714,7 @@ function marquees(root) {
 // ---------- Headings drift a little slower than the page (depth) ----------
 function drift(root) {
   if (reduced || !wide()) return;
-  const heads = $$('.pv-head', root).filter(h => !h.closest('.pv-stage, .pv-past-stage'));
+  const heads = $$('.pv-head', root).filter(h => !h.closest('.pv-stage'));
   let tops = [];
   const cache = () => {
     for (const h of heads) h.style.translate = '';
