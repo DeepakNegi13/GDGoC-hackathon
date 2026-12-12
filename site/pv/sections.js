@@ -4,6 +4,8 @@
 import { track, onFrame, onRead, state, reduced, goTo, measure } from './scroll.js';
 import { portrait, countUp, setText } from './fx.js';
 import { ALIASES } from './data.js';
+import { initContactFx } from './contact-fx.js';
+import { initEndDimensionScene } from './end/EndDimensionScene.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -59,6 +61,28 @@ function bar(root) {
     }
   }, { rootMargin: '-45% 0px -50% 0px' });
   $$('[data-sect]', root).forEach(s => io.observe(s));
+
+  const contactEl = $('#contact', root);
+  const voidEl = $('#void', root);
+  if (contactEl || voidEl) {
+    let inContact = false, inVoid = false;
+    const syncBarTheme = () => {
+      document.body.classList.toggle('pv-in-void', inVoid);
+      document.body.classList.toggle('pv-in-contact', inContact && !inVoid);
+    };
+    if (contactEl) {
+      new IntersectionObserver(([e]) => {
+        inContact = Boolean(e?.isIntersecting);
+        syncBarTheme();
+      }, { rootMargin: '-14% 0px -58% 0px' }).observe(contactEl);
+    }
+    if (voidEl) {
+      new IntersectionObserver(([e]) => {
+        inVoid = Boolean(e?.isIntersecting);
+        syncBarTheme();
+      }, { rootMargin: '-24% 0px -48% 0px' }).observe(voidEl);
+    }
+  }
 
   const setMenu = open => {
     menu.hidden = false;
@@ -578,8 +602,15 @@ function quests(root) {
   addEventListener('resize', () => lay(signals.questP));
 }
 
-// ---------- Contact: tabs ----------
+// ---------- Contact: tabs, scroll parallax & live Nether Portal FX ----------
 function contact(root) {
+  const sec = $('.pv-contact', root);
+  if (sec) {
+    initContactFx(sec);
+    if (!reduced) {
+      track(sec, p => sec.style.setProperty('--contact-p', p.toFixed(4)), { viewport: true });
+    }
+  }
   const tabs = $$('.pv-tabs [role=tab]', root), ink = $('.pv-tabs-ink', root);
   if (!tabs.length) return;
   const select = t => {
@@ -620,32 +651,36 @@ function contact(root) {
   addEventListener('resize', () => select(tabs.find(t => t.getAttribute('aria-selected') === 'true')));
 }
 
-// ---------- The void: rays and copy rise as the floor opens ----------
-function voidFooter(root) {
+// ---------- The void (Three.js End Dimension & End Portal stage) ----------
+function voidFooter(root, { skin = 'assets/me.png' } = {}) {
   const sec = $('.pv-void', root);
   if (!sec) return;
-  const stage = $('.pv-void-stage', sec);
   const over = $('.pv-void-over', sec);
-  let shook = false;
-  // The copy shows only once the runner has fallen into the crater and gone,
-  // even when a fast scroll gets ahead of the fall.
-  let want = false, shown = false;
+  let endScene = null, want = false, shown = false, pendingP = 0;
+
+  // Lazy-mount the Three.js End Dimension renderer once visitor nears #contact / #void.
+  const io = new IntersectionObserver(entries => {
+    if (!entries[0]?.isIntersecting || endScene) return;
+    io.disconnect();
+    endScene = initEndDimensionScene(sec, { skinUrl: skin });
+    if (endScene) {
+      endScene.setProgress(pendingP);
+      if (window.__pv) window.__pv.endScene = endScene;
+    }
+  }, { rootMargin: '1200px 0px' });
+  io.observe(sec);
+
   onFrame(() => {
     const show = want && (reduced || !signals.runnerIn);
     if (show !== shown) { shown = show; over?.classList.toggle('is-done', show); }
   });
+
   track($('.pv-void-pin', sec), p => {
     signals.voidP = p;
-    stage.style.setProperty('--p', p.toFixed(4));
-    // The moment the embers burst out of the crater: a flash and a short shake.
-    const flash = reduced ? 0 : Math.max(0, 1 - Math.abs(p - 0.32) * 11);
-    signals.shake = flash;
-    stage.style.setProperty('--flash', flash.toFixed(3));
-    if (flash > 0.02) { stage.style.translate = `${((Math.random() - 0.5) * 10 * flash).toFixed(1)}px ${((Math.random() - 0.5) * 8 * flash).toFixed(1)}px`; shook = true; }
-    else if (shook) { stage.style.translate = ''; shook = false; }
-    stage.classList.toggle('is-open', p > 0.12);
-    stage.classList.toggle('is-done', p > 0.45 || reduced);
-    want = p > 0.45 || reduced;
+    pendingP = p;
+    endScene?.setProgress(p);
+    // Wait until the character has plummeted deep into the End Portal before emerging the headline.
+    want = p > 0.44 || reduced;
   });
 }
 
@@ -731,7 +766,7 @@ function pauseOffscreen(root) {
   for (const el of root.querySelectorAll('[data-sect]')) io.observe(el);
 }
 
-export function initSections(root) {
+export function initSections(root, opts = {}) {
   pauseOffscreen(root);
-  bar(root); timeline(root); partners(root); awards(root); crew(root); past(root); marquees(root); quests(root); contact(root); voidFooter(root); drift(root);
+  bar(root); timeline(root); partners(root); awards(root); crew(root); past(root); marquees(root); quests(root); contact(root); voidFooter(root, opts); drift(root);
 }

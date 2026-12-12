@@ -1,6 +1,7 @@
 // Registration handler and achievement integration for both Main Website and 3D World.
 import { showAchievement, preloadAchievement } from './achievement.js';
 
+export const DEVFOLIO_PORTAL_URL = 'https://peakhacks-2027.devfolio.co/';
 let initialized = false;
 
 export function getRegistrationSource(form) {
@@ -41,6 +42,27 @@ function setStatus(form, message, kind = '') {
   status.hidden = false;
 }
 
+function redirectToDevfolio(form, url = DEVFOLIO_PORTAL_URL) {
+  const opened = window.open(url, '_blank', 'noopener');
+  if (!opened) {
+    location.assign(url);
+    return;
+  }
+  const status = form ? getStatusElement(form) : null;
+  if (status) {
+    status.replaceChildren(
+      document.createTextNode('Continue on '),
+      Object.assign(document.createElement('a'), {
+        href: url,
+        target: '_blank',
+        rel: 'noopener',
+        textContent: 'Devfolio ↗',
+      }),
+      document.createTextNode(' to complete your PeakHacks application.'),
+    );
+  }
+}
+
 export function handleRegistrationSuccess(formOrSource, options = {}) {
   const form = formOrSource instanceof HTMLFormElement ? formOrSource : null;
   const source = typeof formOrSource === 'string'
@@ -53,7 +75,7 @@ export function handleRegistrationSuccess(formOrSource, options = {}) {
     if (options.reset !== false) form.reset();
     setStatus(
       form,
-      options.message || 'Registration submitted! You are confirmed for PeakHacks.',
+      options.message || 'Opening PeakHacks on Devfolio…',
       'success',
     );
   }
@@ -135,13 +157,19 @@ export function initRegistration() {
     if (submitBtn) submitBtn.disabled = true;
 
     try {
-      const result = await defaultSubmitRegistration(payload, form);
-      if (result === false || result?.ok === false || result?.error) {
-        const errMsg = result?.error?.message || result?.message || 'Registration failed. Please check your details and try again.';
-        setStatus(form, errMsg, 'error');
-        return;
+      if (typeof window.__peakhacksSubmitRegistration === 'function') {
+        const result = await defaultSubmitRegistration(payload, form);
+        if (result === false || result?.ok === false || result?.error) {
+          const errMsg = result?.error?.message || result?.message || 'Registration failed. Please check your details and try again.';
+          setStatus(form, errMsg, 'error');
+          return;
+        }
+        handleRegistrationSuccess(form, result || {});
+        if (result?.redirect !== false) redirectToDevfolio(form, result?.redirectUrl || DEVFOLIO_PORTAL_URL);
+      } else {
+        handleRegistrationSuccess(form);
+        redirectToDevfolio(form);
       }
-      handleRegistrationSuccess(form);
     } catch (err) {
       setStatus(form, err?.message || 'Registration failed. Please try again.', 'error');
     } finally {
